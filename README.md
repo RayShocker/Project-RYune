@@ -1,0 +1,152 @@
+# Project RYune
+
+Project RYune builds **RYuneROM** (beta): a port of **One UI 5.1** (Android 13) for the **Samsung Galaxy S10 (SM-G973F, `beyond1lte`, Exynos 9820)**.
+*Project RYune* is the project (this repository: build tools, installer, tests and user documentation); *RYuneROM* is the ROM it produces.
+
+The userland comes from a Galaxy S20 (SM-G980F, One UI 5.1) and runs on top of the S10's own stock Android 12 vendor.
+The project was started from scratch with its own tools. No existing ROM build, build system, files, patches or properties from other ROM projects were used.
+
+> **Beta.** So far only crucial bugs have been fixed. Minor bugs that show up in daily use are expected and will be fixed in later builds.
+
+## Status
+
+**v15.1** is out as a **pre-release** (marked as such on 2026-11-28). It was installed from TWRP and booted on an SM-G973F on 2026-11-24, and it keeps a custom recovery (TWRP) after Android has booted.
+v14 and v15 were frozen but not released. The builds before them are bring-up builds. See [Version history](#version-history) below, and [`CHANGELOG.md`](CHANGELOG.md) for what changed in each build.
+
+Package **r5** of the installer in this repository passes its sandbox tests but **has not been run on a phone yet** (r4 was, on 2026-11-22).
+The v15 and v15.1 downloads are made with the author's own builder, not with r5.
+
+## Version history
+
+| Build | Date | State | In short |
+| --- | --- | --- | --- |
+| v1 – v10 | not recorded | bring-up, not kept | hand-patched builds until the phone booted; not recorded one by one |
+| v11 | not recorded | bring-up, rollback point | the first stable image: `adb`, Settings and sound work; Wi-Fi, browsing, WebView and YouTube worked (no SIM inserted) |
+| v12 | not recorded | bring-up, rollback point | the S10's CSC applied |
+| v13 | not recorded | candidate, not released | the first build that booted normally; still had the bring-up settings |
+| v13b | not recorded | candidate, not released | Bluetooth audio |
+| v14 | tested 2026-11-22 | frozen, not released | the first build worth flashing: bring-up settings reverted, Bluetooth audio fixed, calls, camera, CSC, USB checked |
+| v15 | frozen 2026-11-24 | frozen, not released | status bar clear of the camera hole (2026-11-23), the S10's own Dolby libraries (2026-11-24) |
+| v15.1 | built and booted 2026-11-24; pre-release 2026-11-28 | **pre-release** | TWRP is no longer replaced by the stock recovery at boot |
+
+The dates before v14 were not written down. The repository itself was started on 2026-11-22.
+
+## What works, what does not, and what has not been checked
+
+State on 2026-11-28. "Checked" means that the maintainer tried it on **one** SM-G973F. Wider testing is still thin, and "no logs kept" means that no log is behind the check.
+"Reported 2026-11-25" means that the maintainer reported the check on that day without saying on which build. This is a beta: expect problems that are not listed here.
+
+### Checked, and it works
+
+| Area | What was seen | Build | Date |
+| --- | --- | --- | --- |
+| Boot | boots to the home screen (after *Format Data*, see [TROUBLESHOOTING](docs/TROUBLESHOOTING.md#first-boot-loops-the-second-boot-goes-to-twrp)) | v14 | 2026-11-22 |
+| | installed from TWRP and booted, no bootloop | v15, v15.1 | 2026-11-24 |
+| Camera | the camera works | v14 | 2026-11-22 |
+| CSC / OMC | the check passed | v14 | 2026-11-22 |
+| Calls (SIM XL) | VoLTE registers; incoming and outgoing calls with sound both ways | v14 | 2026-11-22 |
+| SMS | Messages app; receiving on SIM Indosat | v14 | 2026-11-22 |
+| | sending and receiving (no logs kept) | v15 | 2026-11-23 |
+| Mobile data | works (no logs kept) | v15 | 2026-11-23 |
+| Sensors, fingerprint, automatic brightness | work normally (no logs kept) | v15 | 2026-11-23 |
+| USB | MTP file transfer; `adb` with the RSA prompt | v14 | 2026-11-22 |
+| Bluetooth | pairing, file transfer, audio (A2DP, AAC) | v14 | 2026-11-22 |
+| Sound (speaker) | ringtone and the volume slider play | v11 (bring-up) | not recorded |
+| Dolby Atmos (speaker) | the effect sounds the same as on the stock S10 and the speaker sounds better; the change in the effect itself is small (by ear, no measurement, no log) | v15 | 2026-11-24 |
+| Dolby Atmos (headphones) | a change in the sound was heard (no details recorded) | not recorded | reported 2026-11-25 |
+| Status bar | icons clear of the camera hole at WQHD+, FHD+ and HD+ in portrait (home screen, lock screen, notification shade) | v15 | 2026-11-23 |
+| | landscape is normal, and the size of the icons and the clock at FHD+ is normal (no logs kept) | v15 | 2026-11-24 |
+| Custom recovery | TWRP was still there after Android had booted once; on v15 the Samsung recovery was there instead | v15.1 | 2026-11-24 |
+| GPS, video recording, the other lenses, wired headset, DeX, battery life and heat | each tried, no problem seen (no details recorded; no figures for battery life and heat) | not recorded | reported 2026-11-25 |
+| Wi-Fi, browsing, WebView, YouTube | worked (no SIM inserted then); not written down again for v14 or v15 | v11 (bring-up) | not recorded |
+
+### Known problems
+
+| Problem | What is known |
+| --- | --- |
+| T Scan: sometimes "Camera failed" and the result is not saved | reported 2026-11-28 (build not recorded, no log kept). T Scan works, but now and then this error appears. Cause not investigated |
+| An `svcagent` crash and a `firstBootCheck` message appear in the logs | not analysed; what they do to daily use is not known |
+
+### Not checked
+
+- Bluetooth hands-free (HFP) calls
+- Wi-Fi Calling (the S10 vendor has no `epdgd`; nothing in the ROM addresses it)
+- TWRP surviving more than one boot of v15.1, starting recovery with the key combination, and a clean install of the v15.1 zip from stock
+- installer package r5 on a phone
+
+Not written down either way (nobody recorded a check, which does **not** mean that they fail): the Dolby profiles, Wi-Fi hotspot, face unlock, NFC, charging (fast and wireless) and always-on display.
+
+## Install
+
+See [`docs/FLASHING.md`](docs/FLASHING.md). It wipes all data on the phone. If something goes wrong, see [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md).
+
+## What is in this repository
+
+```
+patches/          one folder per change made by a tool (P01–P03, P04, P12–P13, P17–P18, P20)
+tools/            general build tools: extract, inspect, vbmeta, apk, bytes, flash-dev
+installer/twrp/   the TWRP installer and its builder
+docs/             install, troubleshooting, partition map, cleaner
+tests/            build/ and installer/: tests that run without a phone or firmware
+```
+
+See [`patches/README.md`](patches/README.md), [`tools/README.md`](tools/README.md) and [`installer/twrp/README.md`](installer/twrp/README.md).
+
+**Not** in this repository: Samsung firmware and any image made from it, the built ROM zips (they contain Samsung's code), third-party recovery,
+repartition and cleaner zips, logs and device dumps, and development notes. Because the ROM contains Samsung's proprietary code, it cannot be redistributed from here.
+The `.gitignore` refuses images, archives, firmware and logs so that they are not committed by accident.
+
+## Tests (no phone needed)
+
+```sh
+sudo apt install e2fsprogs unzip python3 dash openssl     # Debian / Ubuntu / WSL
+tests/run_all.sh                                          # everything
+tests/build/run_all.sh                                    # patches and tools: tiny fake images, a fake adb, no firmware
+tests/installer/run_all.sh                                # the installer: builds tiny fixtures and runs all tests
+```
+
+## Safety
+
+Flashing can make a phone unusable, and you do it at your own risk. The installer is written so that it:
+
+- changes nothing until every check has passed,
+- writes only `system`, `product`, `vendor`, `boot`, `dtb`, `dtbo`, `vbmeta`, and (r5, as the very last step, ext4 only) re-creates `userdata` / `cache` if they hold the wrong filesystem,
+- reads back and verifies every partition it wrote,
+- never touches `keystorage`, `odm`, `optics`, `prism`, `omr` or anything else.
+
+Flash as rarely as you can; UFS storage has a limited write life.
+
+## Credits and sources
+
+None of the following is included in this repository.
+
+**Firmware (Samsung's)**
+
+| Role | Device | Firmware | Notes |
+| --- | --- | --- | --- |
+| Base: the S10's own vendor | Galaxy S10, SM-G973F (Exynos 9820, `beyond1lte`) | `G973FXXSGHWC1` | One UI 4.1, Android 12 |
+| Donor: the userland | Galaxy S20, SM-G980F (Exynos 990) | `G980FXXSNHYB1` | One UI 5.1, Android 13, CSC `XSP` |
+
+**Recovery, repartition and cleaner (used for flashing)**
+
+- TWRP `3.7.1_12-ExtremeXT_v4`, used for the author's own testing: the ExtremeXT TWRP build for Exynos 9820 devices.
+  Device tree: [ExtremeXT/android_device_samsung_exynos9820](https://github.com/ExtremeXT/android_device_samsung_exynos9820)
+  (based on The TWRP Open Source Project, Apache-2.0).
+- The repartitioner and the cleaner are published, with their original authors credited, in
+  [RayShocker/exynos9820-repartitioner](https://github.com/RayShocker/exynos9820-repartitioner). The originals are the
+  "Exynos 9820/9825 Re-Partition ZIP" (`repartition.sh`, Apache-2.0: "Written by @Astrako", "Adapted to 9810 by @xxmustafacooTR and @JeyKul", "Adapted to 9820 by @ExtremeXT and @david42069")
+  and the "Exynos 9820/9825 Partition Cleaner ZIP" (`cleanup.sh`, Apache-2.0: "Written by @ExtremeXT and @david42069"), used in the
+  [ExtremeXT/ExtremeROM](https://github.com/ExtremeXT/ExtremeROM) installation procedure. See [`docs/PARTITIONS.md`](docs/PARTITIONS.md) and [`docs/CLEANER.md`](docs/CLEANER.md).
+
+**Compression (inside the author's zstd zip)**
+
+- Zstandard, `zstd` 1.5.7: [facebook/zstd](https://github.com/facebook/zstd), dual-licensed BSD-3-Clause / GPL-2.0. A static aarch64 build travels inside the author's compressed zip so that TWRP can decompress the images; the binary is not in this repository. See [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+
+**Assistance**
+
+The author developed this project with the help of Claude (Anthropic), who assisted with scripts, log analysis, tests and documentation.
+
+## License
+
+See [LICENSE](LICENSE) for the scripts, tests and documentation in this repository.
+It does not cover Samsung firmware, third-party recovery, repartition and cleaner packages, or `zstd` ([notice](THIRD-PARTY-NOTICES.md)).

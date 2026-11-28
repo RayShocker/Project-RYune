@@ -1,0 +1,58 @@
+# ---- Firmware and images: never commit (Samsung proprietary code, and far above GitHub's 100 MB file limit) ----
+*.img
+*.img.lz4
+*.lz4
+*.tar
+*.tar.md5
+*.md5
+*.tgz
+*.tar.gz
+*.zip
+*.7z
+*.rar
+*.bin
+*.pit
+*.apk
+*.odex
+*.vdex
+*.oat
+*.art
+*.so
+# If you really need one of these, add it explicitly with `git add -f` and be sure you are allowed to publish it.
+
+# ---- Working folders of the port (anchored to the repository root) ----
+/s20/
+/s10/
+/mnt/
+/build/
+/release/
+/out/
+/work/
+/extracted/
+/tests/installer/work/
+
+# ---- Logs and dumps: they can contain serial numbers, IMEI, Wi-Fi/Bluetooth addresses ----
+*.log
+last_kmsg*
+dmesg*
+logcat*
+bugreport*
+pstore/
+*.pcap
+
+# ---- Secrets ----
+.env
+*.pem
+*.key
+*.jks
+*.keystore
+
+# ---- Editors / OS ----
+.DS_Store
+Thumbs.db
+*.swp
+*~
+__pycache__/
+
+# Windows download marker files (created next to a file saved from a browser)
+*:Zone.Identifier

@@ -1,0 +1,4 @@
+# The batch file needs Windows line ends, the shell scripts must keep Unix ones
+*.bat text eol=crlf
+*.sh text eol=lf
+*.py text eol=lf

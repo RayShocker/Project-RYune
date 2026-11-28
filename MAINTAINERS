@@ -1,0 +1,15 @@
+List of maintainers
+-------------------
+
+M: person who maintains the area
+S: status
+F: files and folders the area covers
+
+Galaxy S10, Exynos 9820 (SM-G973F, beyond1lte)
+M: Ray (@rayshocker)
+S: Maintained (beta)
+F: patches/*
+F: tools/*
+F: installer/*
+F: docs/*
+F: tests/*
