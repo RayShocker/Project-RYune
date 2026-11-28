@@ -1,0 +1,59 @@
+# Troubleshooting
+
+Each entry: what you see, why, and what to do. Most entries come from one real device (SM-G973F in TWRP 3.7.1_12-ExtremeXT_v4);
+the entry on the messages of the compressed package describes what the installer is written to do, and says so.
+
+## First boot loops, the second boot goes to TWRP
+`userdata` is f2fs, but the ROM mounts `/data` only as ext4. The cleaner formats `userdata` as f2fs, so this happens whenever the cleaner ran last.
+Do **TWRP → Wipe → Format Data** before the first boot. Package r5 of this repository does it by itself as its last step, when it finds the wrong filesystem.
+The images on the phone are fine; after Format Data the same images boot.
+
+## Installer stops with "Nothing was written"
+Every check runs before the first write, so this is a safe stop. Read the line above it, and the full log:
+`adb pull /tmp/v14_install.log`. Typical causes: the device is not a `beyond1lte`, the battery is below 25 %, the partition layout is not the expected one
+([`PARTITIONS.md`](PARTITIONS.md)), or a partition could not be unmounted.
+
+## Do not repack or recompress the zip
+The installer reads each image as one byte range of the zip file, because TWRP's own `unzip` cannot handle an entry that large.
+A zip that was extracted and zipped again, or recompressed, will make the installer stop at its self-test. Download it again instead.
+
+## TWRP cannot read `/data` after Android has booted
+Seen once, on the author's phone: after Android had booted, TWRP could not read `/data` (`Permission denied`).
+The likely reason is that this TWRP does not support the encryption Android used on `/data`; that is **not proven**.
+What worked: **Wipe → Format Data**, `adb push` of the zip to `/sdcard/`, install, and only then the first boot of Android.
+So put the zip on the phone before the first boot. A microSD card or USB-OTG stick may avoid the problem, but that was **not tried**; it would have to be exFAT or ext4, because the zip is larger than 4 GiB.
+
+## TWRP is gone after the first normal boot (v15 and earlier)
+On v15 and earlier, the stock vendor rewrites the recovery partition with the Samsung recovery at every boot, so TWRP disappears.
+Fixed in v15.1. On v15.1, TWRP was still there after one boot; more boots have not been checked yet.
+
+## Messages of the compressed package
+Not seen on a phone; this is what the installer is written to say. Everything before the first write ends with `Nothing was written`, so it is a safe stop:
+`… inside the zip is damaged or unreadable` (copy the zip again), `… decompresses to the wrong data although the zip bytes are intact` and the `zstd self-test …` messages (the embedded `zstd` does not work in this TWRP).
+After the first write the installer can stop with `… decompress-and-write failed` or `… read-back does NOT match` and `Partition … is now inconsistent; run this package again.`
+Do not reboot into the system then: run the package again, which hashes each partition and rewrites the ones that differ. `adb pull /tmp/v14_install.log` shows where it stopped.
+
+## Windows `adb` does not see the phone in TWRP
+If the phone is also attached to WSL through a USB bridge, the two compete for it. Detach it from WSL and use Windows `adb`.
+If it still does not show up, run `setprop sys.usb.config none; setprop sys.usb.config adb` in the TWRP terminal on the phone and try again.
+
+## Ringtone, notification and system sounds are silent, and the volume sliders are grey
+Seen once (v15), right after the first boot. Do Not Disturb was on in *priority only* mode. Switch Do Not Disturb off; the sounds and the sliders came back.
+What switched it on is not known.
+
+```sh
+adb shell settings get global zen_mode      # 1 = priority only, 0 = off
+adb shell cmd notification set_dnd off
+```
+
+## T Scan: sometimes "Camera failed" and the result is not saved
+Known problem. T Scan works, but now and then this error appears. The cause has not been investigated.
+
+## Reporting a problem
+Say which build you run (v15.1, …), what you did and what you saw. A boot that failed can often be read afterwards from `/proc/last_kmsg`:
+
+```sh
+adb exec-out cat /proc/last_kmsg > last_kmsg.txt
+```
+
+Logs like these can contain serial numbers and IMEI. Do not post them publicly without removing those first.

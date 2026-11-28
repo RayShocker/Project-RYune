@@ -1,0 +1,82 @@
+# Project RYune changelog
+
+Two numbering schemes are used, and they are independent:
+
+- **`vNN`** is a ROM build. A new `NN` means a large change; a small fix to a frozen build gets a number after a dot (`v15.1`, `v15.2`, …). This rule applies from v15.1.
+- **`rN`** is a revision of the TWRP installer package in this repository.
+
+The project is in **beta**: only crucial bugs have been fixed so far. Newest first.
+
+# ROM builds
+
+## v15.1 (pre-release)
+Built, installed and booted on 2026-11-24; marked as pre-release on 2026-11-28. v15 with one file changed in `vendor`.
+- Custom recovery: the stock vendor rewrote the recovery partition with the Samsung recovery at boot, so TWRP was gone after the first normal boot. v15.1 switches that off; TWRP was still there after one boot (P20)
+- Released as a zstd-compressed flashable zip (4.39 GB), built with the author's own builder, installed from TWRP and booted on an SM-G973F
+- Not checked yet: TWRP surviving more than one boot, starting recovery with the key combination, a clean install from stock
+
+## v15 (frozen, not released)
+Frozen on 2026-11-24. v14 with `product` and `system` changed. The zstd zip of v15 was installed and booted on 2026-11-24 (no bootloop).
+- Status bar: the icons no longer run under the camera hole, at WQHD+, FHD+ and HD+ (portrait checked 2026-11-23, landscape 2026-11-24) (P17, P18)
+- Dolby Atmos: the S10's own Dolby libraries replace the S20's; the effect sounds like the stock S10 and the speaker sounds better (by ear, no measurement; 2026-11-24) (P19)
+- Checked on 2026-11-23: mobile data, SMS (sending and receiving), sensors, fingerprint, automatic brightness
+- Known: T Scan sometimes shows "Camera failed" and does not save the result (reported 2026-11-28, build not recorded)
+
+## v14 (frozen, not released)
+Tested on 2026-11-22. The first build worth flashing.
+- Boots on the SM-G973F: One UI 5.1 (Galaxy S20 userland) on the S10's Android 12 vendor
+- Fixed: a bootloop on the first boot when `userdata` is f2fs (the ROM needs ext4; see [TROUBLESHOOTING](docs/TROUBLESHOOTING.md#first-boot-loops-the-second-boot-goes-to-twrp))
+- Bluetooth audio works (A2DP) (P12–P15)
+- The settings that were changed only to get the bring-up builds booting were reverted, and the build was boot-tested again (P16)
+- Checked on 2026-11-22: camera, CSC / OMC, Messages, USB (MTP and `adb`), Bluetooth (pairing, file transfer, A2DP audio in AAC), VoLTE calls with two-way audio (SIM XL), receiving SMS (SIM Indosat)
+
+## v13b (candidate, not released)
+Date not recorded.
+- Bluetooth audio: the legacy A2DP libraries added for the S10 vendor's audio HAL, and A2DP offload switched off (P12, P13)
+
+## v13 (candidate, not released)
+Date not recorded. The first build that booted normally on the SM-G973F.
+- System from the S20 (`G980FXXSNHYB1`), vendor from the S10 (`G973FXXSGHWC1`)
+- Still had the settings of the bring-up builds (for example `adb` without authorisation); they were reverted in v14
+
+## v12 (bring-up, rollback point)
+Date not recorded.
+- The S10's CSC applied (P05). Anything else in this build is not recorded
+
+## v11 (bring-up, rollback point)
+Date not recorded. The first stable image.
+- `adb` works; Settings and Developer options no longer close by themselves
+- Sound works
+- Checked then: Wi-Fi, browsing, WebView, YouTube, sensors, USB, Bluetooth (no problem seen). No SIM was inserted
+
+## v1 to v10 (bring-up)
+Dates not recorded. Hand-patched builds until the phone booted; not recorded one by one.
+
+# Installer package (this repository)
+
+The v15 and v15.1 zips were made with the author's own builder, not with the r5 builder here. That builder has no filesystem check of its own,
+so do **Wipe → Format Data** before the first boot, as in [`docs/FLASHING.md`](docs/FLASHING.md).
+
+## r5
+Sandbox-tested, not yet run on a phone.
+- Installer and builder rewritten in English
+- Pre-install filesystem check of `userdata`, `cache` and every other partition the ROM fstab mounts
+- Last step re-creates `userdata` / `cache` as ext4 when they hold the wrong filesystem, after all images are written and verified; every other partition is warn-only
+- New flag `/tmp/v14_keep_data`; `/tmp/v14_dryrun` also reports what would be formatted
+- The builder refuses to build when the fstab situation is unclear
+- New zip name (`…-TWRP-r5.zip`)
+
+## r4
+Flashed on a phone on 2026-11-22: all seven images were written and read back correctly. The first boot looped because `userdata` was f2fs; *Wipe → Format Data* before the first boot fixed it.
+
+# Repository
+
+## New layout
+- `patches/`: one folder per change made by a tool; `tools/`: general tools; `installer/twrp/`: the installer; `tests/build/` and `tests/installer/`
+- Development notes, the build log, investigation records and the detailed patch notes are no longer part of this repository. The patch numbers (P01–P20) stay in this changelog
+- `tests/build/test_hygiene.sh` refuses development records, logs and personal data
+
+## Tools added before the new layout
+- `vendor_recovery_stub.sh` (P20), with tests
+- the overlay builder and APK signing, `arsc_dump.py` and `product_overlay.sh` (P17, P18), with tests
+- the author's build tools translated to English, `patch_bytes.py`, and tests on synthetic data
