@@ -12,6 +12,7 @@ The project was started from scratch with its own tools. No existing ROM build, 
 
 **v15.1** is out as a **pre-release** (marked as such on 2026-11-28). It was installed from TWRP and booted on an SM-G973F on 2026-11-24, and it keeps a custom recovery (TWRP) after Android has booted.
 v14 and v15 were frozen but not released. The builds before them are bring-up builds. See [Version history](#version-history) below, and [`CHANGELOG.md`](CHANGELOG.md) for what changed in each build.
+**v16** is in development (not frozen, no zip yet): it runs on the maintainer's phone with the RayCore kernel, Samsung Health together with Secure Folder, and heart rate, SpO2 and stress measurements. See [`CHANGELOG.md`](CHANGELOG.md).
 
 Package **r5** of the installer in this repository passes its sandbox tests but **has not been run on a phone yet** (r4 was, on 2026-11-22).
 The v15 and v15.1 downloads are made with the author's own builder, not with r5.
@@ -28,12 +29,13 @@ The v15 and v15.1 downloads are made with the author's own builder, not with r5.
 | v14 | tested 2026-11-22 | frozen, not released | the first build worth flashing: bring-up settings reverted, Bluetooth audio fixed, calls, camera, CSC, USB checked |
 | v15 | frozen 2026-11-24 | frozen, not released | status bar clear of the camera hole (2026-11-23), the S10's own Dolby libraries (2026-11-24) |
 | v15.1 | built and booted 2026-11-24; pre-release 2026-11-28 | **pre-release** | TWRP is no longer replaced by the stock recovery at boot |
+| v16 | 2026-11-29 to 2026-12-05 | in development, no zip | RayCore kernel (software file-based encryption); de-Knoxed and Knox-patched: Samsung Health opens and Secure Folder works; heart rate, SpO2 and stress |
 
 The dates before v14 were not written down. The repository itself was started on 2026-11-22.
 
 ## What works, what does not, and what has not been checked
 
-State on 2026-11-28. "Checked" means that the maintainer tried it on **one** SM-G973F. Wider testing is still thin, and "no logs kept" means that no log is behind the check.
+State on 2026-12-05. "Checked" means that the maintainer tried it on **one** SM-G973F. Wider testing is still thin, and "no logs kept" means that no log is behind the check.
 "Reported 2026-11-25" means that the maintainer reported the check on that day without saying on which build. This is a beta: expect problems that are not listed here.
 
 ### Checked, and it works
@@ -57,6 +59,8 @@ State on 2026-11-28. "Checked" means that the maintainer tried it on **one** SM-
 | Status bar | icons clear of the camera hole at WQHD+, FHD+ and HD+ in portrait (home screen, lock screen, notification shade) | v15 | 2026-11-23 |
 | | landscape is normal, and the size of the icons and the clock at FHD+ is normal (no logs kept) | v15 | 2026-11-24 |
 | Custom recovery | TWRP was still there after Android had booted once; on v15 the Samsung recovery was there instead | v15.1 | 2026-11-24 |
+| Samsung Health and Secure Folder | Samsung Health (installed separately) opens; a Secure Folder can be created, locked with a PIN and entered | v16 (development) | 2026-11-30, checked again 2026-12-05 |
+| Heart rate, SpO2, stress | measured in Samsung Health, with a normal wave while measuring | v16 (development) | 2026-12-04, checked again 2026-12-05 |
 | GPS, video recording, the other lenses, wired headset, DeX, battery life and heat | each tried, no problem seen (no details recorded; no figures for battery life and heat) | not recorded | reported 2026-11-25 |
 | Wi-Fi, browsing, WebView, YouTube | worked (no SIM inserted then); not written down again for v14 or v15 | v11 (bring-up) | not recorded |
 
@@ -73,6 +77,7 @@ State on 2026-11-28. "Checked" means that the maintainer tried it on **one** SM-
 - Wi-Fi Calling (the S10 vendor has no `epdgd`; nothing in the ROM addresses it)
 - TWRP surviving more than one boot of v15.1, starting recovery with the key combination, and a clean install of the v15.1 zip from stock
 - installer package r5 on a phone
+- v16: a clean install, and the other areas in the table above (it was flashed step by step over v15.1, not installed from a zip)
 
 Not written down either way (nobody recorded a check, which does **not** mean that they fail): the Dolby profiles, Wi-Fi hotspot, face unlock, NFC, charging (fast and wireless) and always-on display.
 
@@ -141,6 +146,10 @@ None of the following is included in this repository.
 **Compression (inside the author's zstd zip)**
 
 - Zstandard, `zstd` 1.5.7: [facebook/zstd](https://github.com/facebook/zstd), dual-licensed BSD-3-Clause / GPL-2.0. A static aarch64 build travels inside the author's compressed zip so that TWRP can decompress the images; the binary is not in this repository. See [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+
+**Knox patches (v16)**
+
+- Inspired by KnoxPatch Enhancer by BlackMesa123 ([BlackMesa123/KnoxPatch](https://github.com/BlackMesa123/KnoxPatch)).
 
 **Assistance**
 
