@@ -9,6 +9,15 @@ The project is in **beta**: only crucial bugs have been fixed so far. Newest fir
 
 # ROM builds
 
+## v16 (development)
+Not frozen, not released, no zip yet. Built from v15.1 and tested on the phone from 2026-11-29 to 2026-12-05.
+- Kernel: RayCore. It does not support inline encryption, so the ROM now uses software file-based encryption (one line of the vendor `fstab`)
+- Samsung Health opens, and Secure Folder still works: the ROM is de-Knoxed and Knox-patched (confirmed 2026-11-30, checked again 2026-12-05). Samsung Health itself is not part of the ROM; install it separately
+- Heart rate, SpO2 and stress are measured in Samsung Health (2026-12-04, checked again 2026-12-05): the S10's sensor feature files, Samsung Health Service and heart-rate algorithm were added
+- Development flashes were checked before and after with `chunk_check.py` (the author's tool, not published)
+- Credit: Inspired by KnoxPatch Enhancer by BlackMesa123
+- Not done yet: a frozen build, a flashable zip, a clean install
+
 ## v15.1 (pre-release)
 Built, installed and booted on 2026-11-24; marked as pre-release on 2026-11-28. v15 with one file changed in `vendor`.
 - Custom recovery: the stock vendor rewrote the recovery partition with the Samsung recovery at boot, so TWRP was gone after the first normal boot. v15.1 switches that off; TWRP was still there after one boot (P20)
