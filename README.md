@@ -63,6 +63,8 @@ State on 2026-12-05. "Checked" means that the maintainer tried it on **one** SM-
 | Heart rate, SpO2, stress | measured in Samsung Health, with a normal wave while measuring | v16 (development) | 2026-12-04, checked again 2026-12-05 |
 | T Scan | a document was scanned and saved; in dim light, 7 scans with no "Camera failed" | v16 (development) | 2026-12-05 |
 | Camera, HDR on the ultra-wide | bright and low-light HDR photos with the ultra-wide (and the main camera): 33 photos, no crash | v16 (development) | 2026-12-05 |
+| Camera, multi-frame photos on the image-correction hardware | bright, dim, ultra-wide, telephoto and T Scan photos saved, no "Camera failed" | v16 (development) | 2026-12-05 |
+| Camera, RAW in Pro mode | 6 photos with RAW copies on: the RAW (DNG) and JPEG files were saved | v16 (development) | 2026-12-05 |
 | GPS, video recording, the other lenses, wired headset, DeX, battery life and heat | each tried, no problem seen (no details recorded; no figures for battery life and heat) | not recorded | reported 2026-11-25 |
 | Wi-Fi, browsing, WebView, YouTube | worked (no SIM inserted then); not written down again for v14 or v15 | v11 (bring-up) | not recorded |
 
@@ -70,7 +72,7 @@ State on 2026-12-05. "Checked" means that the maintainer tried it on **one** SM-
 
 | Problem | What is known |
 | --- | --- |
-| An `svcagent` crash and a `firstBootCheck` message appear in the logs | not analysed; what they do to daily use is not known |
+| A `firstBootCheck` message appears in the logs | not analysed; what it does to daily use is not known. (The `svcagent` crash listed here before is gone: the app was removed in v16.) |
 
 ### Not checked
 

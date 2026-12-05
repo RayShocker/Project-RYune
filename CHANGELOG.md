@@ -12,13 +12,15 @@ The project is in **beta**: only crucial bugs have been fixed so far. Newest fir
 ## v16 (development)
 Not frozen, not released, no zip yet. Built from v15.1 and tested on the phone from 2026-11-29 to 2026-12-05.
 - Kernel: RayCore. It does not support inline encryption, so the ROM now uses software file-based encryption (one line of the vendor `fstab`)
-- Samsung Health opens, and Secure Folder still works: the ROM is de-Knoxed and Knox-patched (confirmed 2026-11-30, checked again 2026-12-05). Samsung Health itself is not part of the ROM; install it separately
-- Heart rate, SpO2 and stress are measured in Samsung Health (2026-12-04, checked again 2026-12-05): the S10's sensor feature files, Samsung Health Service and heart-rate algorithm were added
+- Samsung Health opens, and Secure Folder still works: the ROM is de-Knoxed and Knox-patched (confirmed 2026-11-30, checked again 2026-12-05). Samsung Health itself is not part of the ROM; install it separately (P21 – P24)
+- Heart rate, SpO2 and stress are measured in Samsung Health (2026-12-04, checked again 2026-12-05): the S10's sensor feature files, Samsung Health Service and heart-rate algorithm were added (P25 – P27)
 - Development flashes were checked before and after with `chunk_check.py` (the author's tool, not published)
 - Credit: Inspired by KnoxPatch Enhancer by BlackMesa123
-- T Scan works, also in dim light: the S20's document-scan service and the parts it needs were added to the vendor, and the occasional "Camera failed" was fixed: a time limit in the S20 camera's low-light processing was too tight for the S10's chip (tested in dim light 2026-12-05: 0 failures in 7 scans)
-- Camera: local tone mapping (which evens out shadows and highlights) now runs on every photo; before, it could not get its memory buffer on the S10's kernel and was skipped (2026-12-05)
-- Camera: the ultra-wide lens no longer closes the camera app after an HDR photo, in bright scenes or in dim light. The S20's multi-frame processing expected the S20's exposure sequence and read past the edge of the frame; it now uses the sequence the S10 really takes (tested 2026-12-05: no crash in 33 photos, HDR on the ultra-wide and the main camera included)
+- T Scan works, also in dim light: the S20's document-scan service and the parts it needs were added to the vendor, and the occasional "Camera failed" was fixed: a time limit in the S20 camera's low-light processing was too tight for the S10's chip (tested in dim light 2026-12-05: 0 failures in 7 scans) (P29, P30)
+- Camera: local tone mapping (which evens out shadows and highlights) now runs on every photo; before, it could not get its memory buffer on the S10's kernel and was skipped (2026-12-05) (P31)
+- Camera: the ultra-wide lens no longer closes the camera app after an HDR photo, in bright scenes or in dim light. The S20's multi-frame processing expected the S20's exposure sequence and read past the edge of the frame; it now uses the sequence the S10 really takes (tested 2026-12-05: no crash in 33 photos, HDR on the ultra-wide and the main camera included) (P32)
+- Camera: multi-frame photos (HDR, low light) are now aligned by the chip's own image-correction hardware instead of the processor, as on the S20: the S20 service for it was added to the vendor. A multi-frame photo is processed about 30 % faster in a first, small test; bright, dim, ultra-wide, telephoto and T Scan photos and RAW copies in Pro mode were saved without a failure (2026-12-05) (P34)
+- A Samsung background app that only reports device data to Samsung and crashed at every boot (`svcagent`) was removed (2026-12-05) (P33)
 - Not done yet: a frozen build, a flashable zip, a clean install
 
 ## v15.1 (pre-release)
