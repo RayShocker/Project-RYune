@@ -64,6 +64,11 @@ State on 2026-12-05. "Checked" means that the maintainer tried it on **one** SM-
 | Always-on display | used, no specific bug seen | v16 (development) | 2026-12-05 |
 | Dolby profiles | the profiles were checked and work | v16 (development) | 2026-12-05 |
 | Wi-Fi hotspot | works normally (checked by the maintainer) | not recorded | reported 2026-12-05 |
+| Vibration | works again after a fix in the RayCore kernel's vibrator driver | v16 (development) | 2026-12-06 |
+| Screen mode | Vivid and Natural, White balance and Advanced settings work; one step of a slider is small, so the change is easiest to see on a white screen | v16 (development) | 2026-12-06 |
+| Bixby key | single press opens Bixby, double press opens the chosen app, long press works too | v16 (development) | 2026-12-06 |
+| KernelSU-Next (root) | the manager shows "Working" and v3.4.0 at every boot with no help; root grants are kept across reboots; modules load | v16 (development) | 2026-12-06 |
+| No "Software update" in Settings | the entry is gone, no crash | v16 (development) | 2026-12-06 |
 | Samsung Health and Secure Folder | Samsung Health (installed separately) opens; a Secure Folder can be created, locked with a PIN and entered | v16 (development) | 2026-11-30, checked again 2026-12-05 |
 | Heart rate, SpO2, stress | measured in Samsung Health, with a normal wave while measuring | v16 (development) | 2026-12-04, checked again 2026-12-05 |
 | T Scan | a document was scanned and saved; in dim light, 7 scans with no "Camera failed" | v16 (development) | 2026-12-05 |

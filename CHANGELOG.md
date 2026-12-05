@@ -22,6 +22,11 @@ Not frozen, not released, no zip yet. Built from v15.1 and tested on the phone f
 - Camera: multi-frame photos (HDR, low light) are now aligned by the chip's own image-correction hardware instead of the processor, as on the S20: the S20 service for it was added to the vendor. A multi-frame photo is processed about 30 % faster in a first, small test; bright, dim, ultra-wide, telephoto and T Scan photos and RAW copies in Pro mode were saved without a failure (2026-12-05) (P34)
 - A Samsung background app that only reports device data to Samsung and crashed at every boot (`svcagent`) was removed (2026-12-05) (P33)
 - Checked on the phone (2026-12-05): TWRP stays through many boots; NFC reads a card; always-on display shows no specific bug; the Dolby profiles work
+- Vibration works again: the RayCore kernel's vibrator driver could not read the S10's motor settings and did not start; it now does (kernel change, 2026-12-06)
+- Checked (2026-12-06): Screen mode White balance and Advanced settings work; their steps are small
+- The Bixby key works: single press opens Bixby, double press opens the chosen app, long press works too. The S20 has no Bixby key, so its framework passed the key to the app in front; it now hands it to the Bixby app, as the stock S10 does (2026-12-06) (P35)
+- Settings → Software update is gone: on a custom ROM it can only offer Samsung firmware for another build. Samsung's firmware update client was removed, and Settings hides the entry by itself (2026-12-06) (P36)
+- KernelSU-Next: the manager now shows "Working" (and version v3.4.0) at every boot, without opening or force-stopping it first, and root grants are kept across reboots. KernelSU could not read encrypted files in `/data` at boot, so it missed the manager and lost the saved grants (kernel change, 2026-12-06)
 - Known: face unlock does not work (a bug; planned for a later update)
 - Not done yet: a frozen build, a flashable zip, a clean install
 

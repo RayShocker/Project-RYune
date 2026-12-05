@@ -52,6 +52,9 @@ Seen on v15 and on early v16, more often in dim light. Fixed in v16 (development
 ## The camera app closes after a photo with the ultra-wide lens
 Seen on early v16, after HDR photos with the ultra-wide (0.5×): every time in bright, high-contrast scenes, now and then in dim light. Fixed in v16 (development): the S20's multi-frame processing expected the S20's exposure sequence and, in dim light, read past the top edge of the frame. Tested on 2026-12-05: no crash in 33 photos.
 
+## KernelSU-Next manager says "not working" after some boots, and root grants are lost
+Seen on v16 kernels before 2026-12-06: the manager only came back after being opened or force-stopped several times, modules still loaded, and `su` from `adb shell` was refused after every reboot. KernelSU could not open files in the encrypted `/data` at boot, so it did not find the manager and saved the root grants empty. Fixed in the kernel of v16 (development), 2026-12-06: tested on four boots. After updating the kernel, grant root again once where it was lost.
+
 ## Reporting a problem
 Say which build you run (v15.1, …), what you did and what you saw. A boot that failed can often be read afterwards from `/proc/last_kmsg`:
 
