@@ -62,6 +62,7 @@ State on 2026-12-05. "Checked" means that the maintainer tried it on **one** SM-
 | Samsung Health and Secure Folder | Samsung Health (installed separately) opens; a Secure Folder can be created, locked with a PIN and entered | v16 (development) | 2026-11-30, checked again 2026-12-05 |
 | Heart rate, SpO2, stress | measured in Samsung Health, with a normal wave while measuring | v16 (development) | 2026-12-04, checked again 2026-12-05 |
 | T Scan | a document was scanned and saved; in dim light, 7 scans with no "Camera failed" | v16 (development) | 2026-12-05 |
+| Camera, HDR on the ultra-wide | bright and low-light HDR photos with the ultra-wide (and the main camera): 33 photos, no crash | v16 (development) | 2026-12-05 |
 | GPS, video recording, the other lenses, wired headset, DeX, battery life and heat | each tried, no problem seen (no details recorded; no figures for battery life and heat) | not recorded | reported 2026-11-25 |
 | Wi-Fi, browsing, WebView, YouTube | worked (no SIM inserted then); not written down again for v14 or v15 | v11 (bring-up) | not recorded |
 
@@ -78,6 +79,7 @@ State on 2026-12-05. "Checked" means that the maintainer tried it on **one** SM-
 - TWRP surviving more than one boot of v15.1, starting recovery with the key combination, and a clean install of the v15.1 zip from stock
 - installer package r5 on a phone
 - v16: a clean install, and the other areas in the table above (it was flashed step by step over v15.1, not installed from a zip)
+- whether the HDR photos of the ultra-wide look right (no crash any more; the photos have not been compared yet)
 
 Not written down either way (nobody recorded a check, which does **not** mean that they fail): the Dolby profiles, Wi-Fi hotspot, face unlock, NFC, charging (fast and wireless) and always-on display.
 

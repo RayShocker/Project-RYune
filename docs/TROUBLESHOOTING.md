@@ -49,6 +49,9 @@ adb shell cmd notification set_dnd off
 ## T Scan: sometimes "Camera failed" and the result is not saved
 Seen on v15 and on early v16, more often in dim light. Fixed in v16 (development): a time limit in the S20 camera's low-light processing was too tight for the S10's chip, and the limit was raised. The S20's document-scan service and the parts it needs were added to the vendor as well. Tested in dim light on 2026-12-05: 0 failures in 7 scans.
 
+## The camera app closes after a photo with the ultra-wide lens
+Seen on early v16, after HDR photos with the ultra-wide (0.5×): every time in bright, high-contrast scenes, now and then in dim light. Fixed in v16 (development): the S20's multi-frame processing expected the S20's exposure sequence and, in dim light, read past the top edge of the frame. Tested on 2026-12-05: no crash in 33 photos.
+
 ## Reporting a problem
 Say which build you run (v15.1, …), what you did and what you saw. A boot that failed can often be read afterwards from `/proc/last_kmsg`:
 

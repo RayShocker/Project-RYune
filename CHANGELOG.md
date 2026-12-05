@@ -17,6 +17,8 @@ Not frozen, not released, no zip yet. Built from v15.1 and tested on the phone f
 - Development flashes were checked before and after with `chunk_check.py` (the author's tool, not published)
 - Credit: Inspired by KnoxPatch Enhancer by BlackMesa123
 - T Scan works, also in dim light: the S20's document-scan service and the parts it needs were added to the vendor, and the occasional "Camera failed" was fixed: a time limit in the S20 camera's low-light processing was too tight for the S10's chip (tested in dim light 2026-12-05: 0 failures in 7 scans)
+- Camera: local tone mapping (which evens out shadows and highlights) now runs on every photo; before, it could not get its memory buffer on the S10's kernel and was skipped (2026-12-05)
+- Camera: the ultra-wide lens no longer closes the camera app after an HDR photo, in bright scenes or in dim light. The S20's multi-frame processing expected the S20's exposure sequence and read past the edge of the frame; it now uses the sequence the S10 really takes (tested 2026-12-05: no crash in 33 photos, HDR on the ultra-wide and the main camera included)
 - Not done yet: a frozen build, a flashable zip, a clean install
 
 ## v15.1 (pre-release)
