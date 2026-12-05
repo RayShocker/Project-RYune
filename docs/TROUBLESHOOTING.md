@@ -47,7 +47,7 @@ adb shell cmd notification set_dnd off
 ```
 
 ## T Scan: sometimes "Camera failed" and the result is not saved
-Known problem. T Scan works, but now and then this error appears. The cause has not been investigated.
+Seen on v15 and on early v16, more often in dim light. Fixed in v16 (development): a time limit in the S20 camera's low-light processing was too tight for the S10's chip, and the limit was raised. The S20's document-scan service and the parts it needs were added to the vendor as well. Tested in dim light on 2026-12-05: 0 failures in 7 scans.
 
 ## Reporting a problem
 Say which build you run (v15.1, …), what you did and what you saw. A boot that failed can often be read afterwards from `/proc/last_kmsg`:

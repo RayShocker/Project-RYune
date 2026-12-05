@@ -61,6 +61,7 @@ State on 2026-12-05. "Checked" means that the maintainer tried it on **one** SM-
 | Custom recovery | TWRP was still there after Android had booted once; on v15 the Samsung recovery was there instead | v15.1 | 2026-11-24 |
 | Samsung Health and Secure Folder | Samsung Health (installed separately) opens; a Secure Folder can be created, locked with a PIN and entered | v16 (development) | 2026-11-30, checked again 2026-12-05 |
 | Heart rate, SpO2, stress | measured in Samsung Health, with a normal wave while measuring | v16 (development) | 2026-12-04, checked again 2026-12-05 |
+| T Scan | a document was scanned and saved; in dim light, 7 scans with no "Camera failed" | v16 (development) | 2026-12-05 |
 | GPS, video recording, the other lenses, wired headset, DeX, battery life and heat | each tried, no problem seen (no details recorded; no figures for battery life and heat) | not recorded | reported 2026-11-25 |
 | Wi-Fi, browsing, WebView, YouTube | worked (no SIM inserted then); not written down again for v14 or v15 | v11 (bring-up) | not recorded |
 
@@ -68,7 +69,6 @@ State on 2026-12-05. "Checked" means that the maintainer tried it on **one** SM-
 
 | Problem | What is known |
 | --- | --- |
-| T Scan: sometimes "Camera failed" and the result is not saved | reported 2026-11-28 (build not recorded, no log kept). T Scan works, but now and then this error appears. Cause not investigated |
 | An `svcagent` crash and a `firstBootCheck` message appear in the logs | not analysed; what they do to daily use is not known |
 
 ### Not checked
