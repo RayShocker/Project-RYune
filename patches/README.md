@@ -20,7 +20,7 @@ How to call each one is at the top of its file.
 ## All patches
 
 Every change of the ROM, in order, in one line each; the detail is kept in the maintainer's notes. P01 – P16 are in v14, P17 – P19 were added in v15, P20 in v15.1,
-and P21 – P34 belong to v16, which is still in development. A folder above exists only for the changes made by a published tool.
+and P21 – P36 belong to v16, which is still in development. A folder above exists only for the changes made by a published tool.
 
 | # | Build | Image | What it changes |
 | --- | --- | --- | --- |
@@ -58,3 +58,5 @@ and P21 – P34 belong to v16, which is still in development. A folder above exi
 | P32 | v16 | `system` | ultra-wide multi-frame photos no longer crash: the S10's exposure sequence, plus two guards |
 | P33 | v16 | `system` | the SVCAgent app removed (it crashed at every boot and only reports device data to Samsung) |
 | P34 | v16 | `vendor` | the S20's hardware image-correction (GDC) service added, so multi-frame photos are aligned by the chip instead of the processor |
+| P35 | v16 | `system` | the S10's Bixby key works: `services.jar` now sends the key to the Bixby app, as on the stock S10 (the S20 has no Bixby key) |
+| P36 | v16 | `system` | the FotaAgent app (Samsung's firmware update client) is removed, and with it Settings → Software update, of no use on a custom ROM |
