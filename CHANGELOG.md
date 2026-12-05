@@ -16,6 +16,7 @@ Not frozen, not released, no zip yet. Built from v15.1 and tested on the phone f
 - Heart rate, SpO2 and stress are measured in Samsung Health (2026-12-04, checked again 2026-12-05): the S10's sensor feature files, Samsung Health Service and heart-rate algorithm were added
 - Development flashes were checked before and after with `chunk_check.py` (the author's tool, not published)
 - Credit: Inspired by KnoxPatch Enhancer by BlackMesa123
+- T Scan works, also in dim light: the S20's document-scan service and the parts it needs were added to the vendor, and the occasional "Camera failed" was fixed: a time limit in the S20 camera's low-light processing was too tight for the S10's chip (tested in dim light 2026-12-05: 0 failures in 7 scans)
 - Not done yet: a frozen build, a flashable zip, a clean install
 
 ## v15.1 (pre-release)
@@ -29,7 +30,7 @@ Frozen on 2026-11-24. v14 with `product` and `system` changed. The zstd zip of v
 - Status bar: the icons no longer run under the camera hole, at WQHD+, FHD+ and HD+ (portrait checked 2026-11-23, landscape 2026-11-24) (P17, P18)
 - Dolby Atmos: the S10's own Dolby libraries replace the S20's; the effect sounds like the stock S10 and the speaker sounds better (by ear, no measurement; 2026-11-24) (P19)
 - Checked on 2026-11-23: mobile data, SMS (sending and receiving), sensors, fingerprint, automatic brightness
-- Known: T Scan sometimes shows "Camera failed" and does not save the result (reported 2026-11-28, build not recorded)
+- Known: T Scan sometimes shows "Camera failed" and does not save the result (reported 2026-11-28, build not recorded); fixed in v16
 
 ## v14 (frozen, not released)
 Tested on 2026-11-22. The first build worth flashing.
