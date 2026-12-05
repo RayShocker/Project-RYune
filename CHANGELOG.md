@@ -15,7 +15,7 @@ Not frozen, not released, no zip yet. Built from v15.1 and tested on the phone f
 - Samsung Health opens, and Secure Folder still works: the ROM is de-Knoxed and Knox-patched (confirmed 2026-11-30, checked again 2026-12-05). Samsung Health itself is not part of the ROM; install it separately (P21 – P24)
 - Heart rate, SpO2 and stress are measured in Samsung Health (2026-12-04, checked again 2026-12-05): the S10's sensor feature files, Samsung Health Service and heart-rate algorithm were added (P25 – P27)
 - Development flashes were checked before and after with `chunk_check.py` (the author's tool, not published)
-- Credit: Inspired by KnoxPatch Enhancer by BlackMesa123
+- Credit: Inspired by [KnoxPatch](https://github.com/salvogiangri/KnoxPatch)
 - T Scan works, also in dim light: the S20's document-scan service and the parts it needs were added to the vendor, and the occasional "Camera failed" was fixed: a time limit in the S20 camera's low-light processing was too tight for the S10's chip (tested in dim light 2026-12-05: 0 failures in 7 scans) (P29, P30)
 - Camera: local tone mapping (which evens out shadows and highlights) now runs on every photo; before, it could not get its memory buffer on the S10's kernel and was skipped (2026-12-05) (P31)
 - Camera: the ultra-wide lens no longer closes the camera app after an HDR photo, in bright scenes or in dim light. The S20's multi-frame processing expected the S20's exposure sequence and read past the edge of the frame; it now uses the sequence the S10 really takes (tested 2026-12-05: no crash in 33 photos, HDR on the ultra-wide and the main camera included) (P32)
@@ -26,6 +26,7 @@ Not frozen, not released, no zip yet. Built from v15.1 and tested on the phone f
 - Checked (2026-12-06): Screen mode White balance and Advanced settings work; their steps are small
 - The Bixby key works: single press opens Bixby, double press opens the chosen app, long press works too. The S20 has no Bixby key, so its framework passed the key to the app in front; it now hands it to the Bixby app, as the stock S10 does (2026-12-06) (P35)
 - Settings → Software update is gone: on a custom ROM it can only offer Samsung firmware for another build. Samsung's firmware update client was removed, and Settings hides the entry by itself (2026-12-06) (P36)
+- Settings → Display → Motion smoothness is gone: it chose between 60 Hz and 120 Hz, but the S10's screen runs only at 60 Hz. The S20's Settings had the 120 Hz mode built into its code; that one value was changed, and Settings now acts as on a 60 Hz phone (2026-12-06) (P37)
 - KernelSU-Next: the manager now shows "Working" (and version v3.4.0) at every boot, without opening or force-stopping it first, and root grants are kept across reboots. KernelSU could not read encrypted files in `/data` at boot, so it missed the manager and lost the saved grants (kernel change, 2026-12-06)
 - Known: face unlock does not work (a bug; planned for a later update)
 - Not done yet: a frozen build, a flashable zip, a clean install
