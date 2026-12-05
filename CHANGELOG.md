@@ -21,6 +21,8 @@ Not frozen, not released, no zip yet. Built from v15.1 and tested on the phone f
 - Camera: the ultra-wide lens no longer closes the camera app after an HDR photo, in bright scenes or in dim light. The S20's multi-frame processing expected the S20's exposure sequence and read past the edge of the frame; it now uses the sequence the S10 really takes (tested 2026-12-05: no crash in 33 photos, HDR on the ultra-wide and the main camera included) (P32)
 - Camera: multi-frame photos (HDR, low light) are now aligned by the chip's own image-correction hardware instead of the processor, as on the S20: the S20 service for it was added to the vendor. A multi-frame photo is processed about 30 % faster in a first, small test; bright, dim, ultra-wide, telephoto and T Scan photos and RAW copies in Pro mode were saved without a failure (2026-12-05) (P34)
 - A Samsung background app that only reports device data to Samsung and crashed at every boot (`svcagent`) was removed (2026-12-05) (P33)
+- Checked on the phone (2026-12-05): TWRP stays through many boots; NFC reads a card; always-on display shows no specific bug; the Dolby profiles work
+- Known: face unlock does not work (a bug; planned for a later update)
 - Not done yet: a frozen build, a flashable zip, a clean install
 
 ## v15.1 (pre-release)

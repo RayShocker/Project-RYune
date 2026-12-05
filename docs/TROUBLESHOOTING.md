@@ -25,7 +25,7 @@ So put the zip on the phone before the first boot. A microSD card or USB-OTG sti
 
 ## TWRP is gone after the first normal boot (v15 and earlier)
 On v15 and earlier, the stock vendor rewrites the recovery partition with the Samsung recovery at every boot, so TWRP disappears.
-Fixed in v15.1. On v15.1, TWRP was still there after one boot; more boots have not been checked yet.
+Fixed in v15.1. On v15.1, TWRP was still there after one boot; on v16 (development) it stayed through many boots (2026-12-05).
 
 ## Messages of the compressed package
 Not seen on a phone; this is what the installer is written to say. Everything before the first write ends with `Nothing was written`, so it is a safe stop:

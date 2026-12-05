@@ -59,6 +59,11 @@ State on 2026-12-05. "Checked" means that the maintainer tried it on **one** SM-
 | Status bar | icons clear of the camera hole at WQHD+, FHD+ and HD+ in portrait (home screen, lock screen, notification shade) | v15 | 2026-11-23 |
 | | landscape is normal, and the size of the icons and the clock at FHD+ is normal (no logs kept) | v15 | 2026-11-24 |
 | Custom recovery | TWRP was still there after Android had booted once; on v15 the Samsung recovery was there instead | v15.1 | 2026-11-24 |
+| Custom recovery, many boots | TWRP stayed through many boots (Android to TWRP and back several times in one day) | v16 (development) | 2026-12-05 |
+| NFC | an NFC card was read when it was held to the phone | v16 (development) | 2026-12-05 |
+| Always-on display | used, no specific bug seen | v16 (development) | 2026-12-05 |
+| Dolby profiles | the profiles were checked and work | v16 (development) | 2026-12-05 |
+| Wi-Fi hotspot | works normally (checked by the maintainer) | not recorded | reported 2026-12-05 |
 | Samsung Health and Secure Folder | Samsung Health (installed separately) opens; a Secure Folder can be created, locked with a PIN and entered | v16 (development) | 2026-11-30, checked again 2026-12-05 |
 | Heart rate, SpO2, stress | measured in Samsung Health, with a normal wave while measuring | v16 (development) | 2026-12-04, checked again 2026-12-05 |
 | T Scan | a document was scanned and saved; in dim light, 7 scans with no "Camera failed" | v16 (development) | 2026-12-05 |
@@ -72,18 +77,19 @@ State on 2026-12-05. "Checked" means that the maintainer tried it on **one** SM-
 
 | Problem | What is known |
 | --- | --- |
+| Face unlock does not work | a bug on v16 (development); not analysed yet, planned for a later update |
 | A `firstBootCheck` message appears in the logs | not analysed; what it does to daily use is not known. (The `svcagent` crash listed here before is gone: the app was removed in v16.) |
 
 ### Not checked
 
 - Bluetooth hands-free (HFP) calls
 - Wi-Fi Calling (the S10 vendor has no `epdgd`; nothing in the ROM addresses it)
-- TWRP surviving more than one boot of v15.1, starting recovery with the key combination, and a clean install of the v15.1 zip from stock
+- starting recovery with the key combination, and a clean install of the v15.1 zip from stock (TWRP staying through many boots was checked on v16)
 - installer package r5 on a phone
 - v16: a clean install, and the other areas in the table above (it was flashed step by step over v15.1, not installed from a zip)
 - whether the HDR photos of the ultra-wide look right (no crash any more; the photos have not been compared yet)
 
-Not written down either way (nobody recorded a check, which does **not** mean that they fail): the Dolby profiles, Wi-Fi hotspot, face unlock, NFC, charging (fast and wireless) and always-on display.
+Not written down either way (nobody recorded a check, which does **not** mean that they fail): charging (fast and wireless).
 
 ## Install
 
