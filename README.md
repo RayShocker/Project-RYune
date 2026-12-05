@@ -164,7 +164,7 @@ None of the following is included in this repository.
 
 **Knox patches (v16)**
 
-- Inspired by KnoxPatch Enhancer by BlackMesa123 ([BlackMesa123/KnoxPatch](https://github.com/BlackMesa123/KnoxPatch)).
+- Inspired by [KnoxPatch](https://github.com/salvogiangri/KnoxPatch).
 
 **Assistance**
 

@@ -20,7 +20,7 @@ How to call each one is at the top of its file.
 ## All patches
 
 Every change of the ROM, in order, in one line each; the detail is kept in the maintainer's notes. P01 – P16 are in v14, P17 – P19 were added in v15, P20 in v15.1,
-and P21 – P36 belong to v16, which is still in development. A folder above exists only for the changes made by a published tool.
+and P21 – P37 belong to v16, which is still in development. A folder above exists only for the changes made by a published tool.
 
 | # | Build | Image | What it changes |
 | --- | --- | --- | --- |
@@ -45,8 +45,8 @@ and P21 – P36 belong to v16, which is still in development. A folder above exi
 | P19 | v15 | `system` | the S10's own Dolby libraries replace the S20's |
 | P20 | v15.1 | `vendor` | the stock recovery is no longer written back at boot, so TWRP stays |
 | P21 | v16 | `system` | Knox patch |
-| P22 | v16 | `system` | Knox patch (Inspired by KnoxPatch Enhancer by BlackMesa123) |
-| P23 | v16 | `system` | Knox patch (Inspired by KnoxPatch Enhancer by BlackMesa123) |
+| P22 | v16 | `system` | Knox patch (Inspired by [KnoxPatch](https://github.com/salvogiangri/KnoxPatch)) |
+| P23 | v16 | `system` | Knox patch (Inspired by [KnoxPatch](https://github.com/salvogiangri/KnoxPatch)) |
 | P24 | v16 | `system` | Knox patch |
 | P25 | v16 | `system` | heart rate and SpO2 declared as features (the S10's feature files) |
 | P26 | v16 | `system` | Samsung Health Service from the S10 |
@@ -60,3 +60,4 @@ and P21 – P36 belong to v16, which is still in development. A folder above exi
 | P34 | v16 | `vendor` | the S20's hardware image-correction (GDC) service added, so multi-frame photos are aligned by the chip instead of the processor |
 | P35 | v16 | `system` | the S10's Bixby key works: `services.jar` now sends the key to the Bixby app, as on the stock S10 (the S20 has no Bixby key) |
 | P36 | v16 | `system` | the FotaAgent app (Samsung's firmware update client) is removed, and with it Settings → Software update, of no use on a custom ROM |
+| P37 | v16 | `system` | Settings → Display → Motion smoothness removed: the S10's screen runs only at 60 Hz, so Settings now acts as on a 60 Hz phone |
