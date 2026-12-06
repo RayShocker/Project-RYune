@@ -1,21 +1,22 @@
 # Project RYune
 
-Project RYune builds **RYuneROM** (beta): a port of **One UI 5.1** (Android 13) for the **Samsung Galaxy S10 (SM-G973F, `beyond1lte`, Exynos 9820)**.
+Project RYune builds **RYuneROM**: a port of **One UI 5.1** (Android 13) for the **Samsung Galaxy S10 (SM-G973F, `beyond1lte`, Exynos 9820)**.
 *Project RYune* is the project (this repository: build tools, installer, tests and user documentation); *RYuneROM* is the ROM it produces.
 
 The userland comes from a Galaxy S20 (SM-G980F, One UI 5.1) and runs on top of the S10's own stock Android 12 vendor.
 The project was started from scratch with its own tools. No existing ROM build, build system, files, patches or properties from other ROM projects were used.
 
-> **Beta.** So far only crucial bugs have been fixed. Minor bugs that show up in daily use are expected and will be fixed in later builds.
+> **v16 is the first stable release.** The builds before it were beta. Minor bugs that show up in daily use can still appear and will be fixed in later builds (v16.1 and on).
 
 ## Status
 
+**v16** is the **stable** release (2026-12-06). It runs with the RayCore kernel, Samsung Health together with Secure Folder, and heart rate, SpO2 and stress measurements. Its zip decides by itself, on the phone and before it writes anything, between a clean install, an update that keeps your data, and a stop when another ROM's data is there ([`docs/FLASHING.md`](docs/FLASHING.md#order-for-the-v16-zip)). See [`CHANGELOG.md`](CHANGELOG.md).
+
 **v15.1** is out as a **pre-release** (marked as such on 2026-11-28). It was installed from TWRP and booted on an SM-G973F on 2026-11-24, and it keeps a custom recovery (TWRP) after Android has booted.
 v14 and v15 were frozen but not released. The builds before them are bring-up builds. See [Version history](#version-history) below, and [`CHANGELOG.md`](CHANGELOG.md) for what changed in each build.
-**v16** is in development (not frozen, no zip yet): it runs on the maintainer's phone with the RayCore kernel, Samsung Health together with Secure Folder, and heart rate, SpO2 and stress measurements. See [`CHANGELOG.md`](CHANGELOG.md).
 
 Package **r5** of the installer in this repository passes its sandbox tests but **has not been run on a phone yet** (r4 was, on 2026-11-22).
-The v15 and v15.1 downloads are made with the author's own builder, not with r5.
+The v15, v15.1 and v16 downloads are made with the author's own builders, not with r5.
 
 ## Version history
 
@@ -29,14 +30,14 @@ The v15 and v15.1 downloads are made with the author's own builder, not with r5.
 | v14 | tested 2026-11-22 | frozen, not released | the first build worth flashing: bring-up settings reverted, Bluetooth audio fixed, calls, camera, CSC, USB checked |
 | v15 | frozen 2026-11-24 | frozen, not released | status bar clear of the camera hole (2026-11-23), the S10's own Dolby libraries (2026-11-24) |
 | v15.1 | built and booted 2026-11-24; pre-release 2026-11-28 | **pre-release** | TWRP is no longer replaced by the stock recovery at boot |
-| v16 | 2026-11-29 to 2026-12-05 | in development, no zip | RayCore kernel (software file-based encryption); de-Knoxed and Knox-patched: Samsung Health opens and Secure Folder works; heart rate, SpO2 and stress |
+| v16 | 2026-11-29 to 2026-12-06; released 2026-12-06 | **stable** | RayCore kernel (software file-based encryption); de-Knoxed and Knox-patched: Samsung Health opens and Secure Folder works; heart rate, SpO2 and stress |
 
 The dates before v14 were not written down. The repository itself was started on 2026-11-22.
 
 ## What works, what does not, and what has not been checked
 
 State on 2026-12-05. "Checked" means that the maintainer tried it on **one** SM-G973F. Wider testing is still thin, and "no logs kept" means that no log is behind the check.
-"Reported 2026-11-25" means that the maintainer reported the check on that day without saying on which build. This is a beta: expect problems that are not listed here.
+"Reported 2026-11-25" means that the maintainer reported the check on that day without saying on which build. Expect problems that are not listed here.
 
 ### Checked, and it works
 
@@ -91,7 +92,7 @@ State on 2026-12-05. "Checked" means that the maintainer tried it on **one** SM-
 - Wi-Fi Calling (the S10 vendor has no `epdgd`; nothing in the ROM addresses it)
 - starting recovery with the key combination, and a clean install of the v15.1 zip from stock (TWRP staying through many boots was checked on v16)
 - installer package r5 on a phone
-- v16: a clean install, and the other areas in the table above (it was flashed step by step over v15.1, not installed from a zip)
+- v16: the areas in the table above that name an older build were not checked again on v16
 - whether the HDR photos of the ultra-wide look right (no crash any more; the photos have not been compared yet)
 
 Not written down either way (nobody recorded a check, which does **not** mean that they fail): charging (fast and wireless).
@@ -133,6 +134,8 @@ Flashing can make a phone unusable, and you do it at your own risk. The installe
 - writes only `system`, `product`, `vendor`, `boot`, `dtb`, `dtbo`, `vbmeta`, and (r5, as the very last step, ext4 only) re-creates `userdata` / `cache` if they hold the wrong filesystem,
 - reads back and verifies every partition it wrote,
 - never touches `keystorage`, `odm`, `optics`, `prism`, `omr` or anything else.
+
+The v16 zip follows the same rules, writes only the parts of those seven partitions that changed, and on a clean install (only when `/data` holds no installation) re-creates `keydata` and `keyrefuge` empty before it writes the ROM; on an update it never touches them ([details](docs/FLASHING.md#order-for-the-v16-zip)).
 
 Flash as rarely as you can; UFS storage has a limited write life.
 

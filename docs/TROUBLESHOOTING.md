@@ -12,6 +12,9 @@ The images on the phone are fine; after Format Data the same images boot.
 Seen often on the author's phone with v16 (development), after **TWRP → Wipe → Format Data** and a reboot; in the end Android booted.
 Samsung keeps the encryption keys of `/data` in the `keydata` partition (with a copy in `keyrefuge`), and Format Data in TWRP empties only `userdata`.
 The likely cause is old keys that do not fit the new `/data`; that is **not proven**.
+The v16 zip re-creates `keydata` and `keyrefuge` empty by itself on a clean install, before it writes the ROM; on the maintainer's phone
+the first boot after it went straight into Android (2026-12-06). With the v15.1 zip, also wipe them after Format Data:
+**TWRP → Wipe → Advanced Wipe**, tick **Keydata** and **Keyrefuge** (the swipe **Factory Reset** on the Wipe screen empties them too).
 Do not wipe `keydata` or `keyrefuge` by hand while `/data` holds data you want: without its keys that data cannot be read again.
 
 ## Installer stops with "Nothing was written"

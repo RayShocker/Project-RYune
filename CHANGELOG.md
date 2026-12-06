@@ -5,12 +5,12 @@ Two numbering schemes are used, and they are independent:
 - **`vNN`** is a ROM build. A new `NN` means a large change; a small fix to a frozen build gets a number after a dot (`v15.1`, `v15.2`, …). This rule applies from v15.1.
 - **`rN`** is a revision of the TWRP installer package in this repository.
 
-The project is in **beta**: only crucial bugs have been fixed so far. Newest first.
+v16 is the first **stable** release; the builds before it were beta. Newest first.
 
 # ROM builds
 
-## v16 (development)
-Not frozen, not released, no zip yet. Built from v15.1 and tested on the phone from 2026-11-29 to 2026-12-05.
+## v16
+The stable release (2026-12-06). Built from v15.1 and tested on the phone from 2026-11-29 to 2026-12-06.
 - Kernel: RayCore. It does not support inline encryption, so the ROM now uses software file-based encryption (one line of the vendor `fstab`)
 - Samsung Health opens, and Secure Folder still works: the ROM is de-Knoxed and Knox-patched (confirmed 2026-11-30, checked again 2026-12-05). Samsung Health itself is not part of the ROM; install it separately (P21 – P24)
 - Heart rate, SpO2 and stress are measured in Samsung Health (2026-12-04, checked again 2026-12-05): the S10's sensor feature files, Samsung Health Service and heart-rate algorithm were added (P25 – P27)
@@ -29,7 +29,7 @@ Not frozen, not released, no zip yet. Built from v15.1 and tested on the phone f
 - Settings → Display → Motion smoothness is gone: it chose between 60 Hz and 120 Hz, but the S10's screen runs only at 60 Hz. The S20's Settings had the 120 Hz mode built into its code; that one value was changed, and Settings now acts as on a 60 Hz phone (2026-12-06) (P37)
 - KernelSU-Next: the manager now shows "Working" (and version v3.4.0) at every boot, without opening or force-stopping it first, and root grants are kept across reboots. KernelSU could not read encrypted files in `/data` at boot, so it missed the manager and lost the saved grants (kernel change, 2026-12-06)
 - Known: face unlock does not work (known since the first builds, a common One UI porting bug, not new in v16; planned for a later update)
-- Not done yet: a frozen build, a flashable zip, a clean install
+- Flashable zip (about 4.7 GB). Before it writes anything it decides on the phone: a clean install when `/data` holds no installation (it re-creates the encryption-key partitions `keydata` and `keyrefuge` first, so no manual keydata wipe is needed), an update that writes only the parts that changed and keeps data and keys, or a stop with nothing written when another ROM's data is there. It can be installed from `/sdcard/TWRP/` or from a USB flash drive (exFAT, OTG) ([FLASHING](docs/FLASHING.md#order-for-the-v16-zip)). Tested on the phone 2026-12-06: a clean install over a formatted `/data` that still held keys of v15.1, an update of v16 over v16, and the stop over an installed v15.1
 
 ## v15.1 (pre-release)
 Built, installed and booted on 2026-11-24; marked as pre-release on 2026-11-28. v15 with one file changed in `vendor`.
