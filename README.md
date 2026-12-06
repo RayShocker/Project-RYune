@@ -161,6 +161,13 @@ None of the following is included in this repository.
   and the "Exynos 9820/9825 Partition Cleaner ZIP" (`cleanup.sh`, Apache-2.0: "Written by @ExtremeXT and @david42069"), used in the
   [ExtremeXT/ExtremeROM](https://github.com/ExtremeXT/ExtremeROM) installation procedure. See [`docs/PARTITIONS.md`](docs/PARTITIONS.md) and [`docs/CLEANER.md`](docs/CLEANER.md).
 
+**Kernel (v16)**
+
+- RayCore-KRNL v2.0, GPL-2.0, built on the YuROM Ultra kernel for Exynos 9820. That kernel ships without KernelSU;
+  KernelSU-Next (v3.4.0) and SUSFS were added back for RYuneROM. The source of the kernel in the v16 zip:
+  [RayShocker/kernel_samsung_exynos9820_ryune, tag `ryunerom-v16`](https://github.com/RayShocker/kernel_samsung_exynos9820_ryune/tree/ryunerom-v16);
+  how to build it: [`RYUNEROM_BUILD.md`](https://github.com/RayShocker/kernel_samsung_exynos9820_ryune/blob/ryunerom-v16/RYUNEROM_BUILD.md).
+
 **Compression (inside the author's zstd zip)**
 
 - Zstandard, `zstd` 1.5.7: [facebook/zstd](https://github.com/facebook/zstd), dual-licensed BSD-3-Clause / GPL-2.0. A static aarch64 build travels inside the author's compressed zip so that TWRP can decompress the images; the binary is not in this repository. See [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
@@ -176,4 +183,4 @@ The author developed this project with the help of Claude (Anthropic), who assis
 ## License
 
 See [LICENSE](LICENSE) for the scripts, tests and documentation in this repository.
-It does not cover Samsung firmware, third-party recovery, repartition and cleaner packages, or `zstd` ([notice](THIRD-PARTY-NOTICES.md)).
+It does not cover Samsung firmware, third-party recovery, repartition and cleaner packages, `zstd` ([notice](THIRD-PARTY-NOTICES.md)), or the kernel (GPL-2.0, [source linked above](#credits-and-sources)).
