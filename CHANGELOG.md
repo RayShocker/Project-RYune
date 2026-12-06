@@ -28,7 +28,7 @@ Not frozen, not released, no zip yet. Built from v15.1 and tested on the phone f
 - Settings → Software update is gone: on a custom ROM it can only offer Samsung firmware for another build. Samsung's firmware update client was removed, and Settings hides the entry by itself (2026-12-06) (P36)
 - Settings → Display → Motion smoothness is gone: it chose between 60 Hz and 120 Hz, but the S10's screen runs only at 60 Hz. The S20's Settings had the 120 Hz mode built into its code; that one value was changed, and Settings now acts as on a 60 Hz phone (2026-12-06) (P37)
 - KernelSU-Next: the manager now shows "Working" (and version v3.4.0) at every boot, without opening or force-stopping it first, and root grants are kept across reboots. KernelSU could not read encrypted files in `/data` at boot, so it missed the manager and lost the saved grants (kernel change, 2026-12-06)
-- Known: face unlock does not work (a bug; planned for a later update)
+- Known: face unlock does not work (known since the first builds, a common One UI porting bug, not new in v16; planned for a later update)
 - Not done yet: a frozen build, a flashable zip, a clean install
 
 ## v15.1 (pre-release)

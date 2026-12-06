@@ -8,6 +8,12 @@ the entry on the messages of the compressed package describes what the installer
 Do **TWRP → Wipe → Format Data** before the first boot. Package r5 of this repository does it by itself as its last step, when it finds the wrong filesystem.
 The images on the phone are fine; after Format Data the same images boot.
 
+## After Format Data, the phone starts once and returns to TWRP, with a message about `keydata`
+Seen often on the author's phone with v16 (development), after **TWRP → Wipe → Format Data** and a reboot; in the end Android booted.
+Samsung keeps the encryption keys of `/data` in the `keydata` partition (with a copy in `keyrefuge`), and Format Data in TWRP empties only `userdata`.
+The likely cause is old keys that do not fit the new `/data`; that is **not proven**.
+Do not wipe `keydata` or `keyrefuge` by hand while `/data` holds data you want: without its keys that data cannot be read again.
+
 ## Installer stops with "Nothing was written"
 Every check runs before the first write, so this is a safe stop. Read the line above it, and the full log:
 `adb pull /tmp/v14_install.log`. Typical causes: the device is not a `beyond1lte`, the battery is below 25 %, the partition layout is not the expected one
@@ -21,7 +27,7 @@ A zip that was extracted and zipped again, or recompressed, will make the instal
 Seen once, on the author's phone: after Android had booted, TWRP could not read `/data` (`Permission denied`).
 The likely reason is that this TWRP does not support the encryption Android used on `/data`; that is **not proven**.
 What worked: **Wipe → Format Data**, `adb push` of the zip to `/sdcard/`, install, and only then the first boot of Android.
-So put the zip on the phone before the first boot. A microSD card or USB-OTG stick may avoid the problem, but that was **not tried**; it would have to be exFAT or ext4, because the zip is larger than 4 GiB.
+So put the zip on the phone before the first boot, or use a USB flash drive on an OTG adapter: one formatted exFAT worked with v16 (2026-12-06). It must be exFAT or ext4, because the zip is larger than 4 GiB. A microSD card was **not tried**.
 
 ## TWRP is gone after the first normal boot (v15 and earlier)
 On v15 and earlier, the stock vendor rewrites the recovery partition with the Samsung recovery at every boot, so TWRP disappears.
