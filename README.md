@@ -82,7 +82,7 @@ State on 2026-12-05. "Checked" means that the maintainer tried it on **one** SM-
 
 | Problem | What is known |
 | --- | --- |
-| Face unlock does not work | a bug on v16 (development); not analysed yet, planned for a later update |
+| Face unlock does not work | a known bug since the first builds, common to One UI ports, not new in v16; not analysed yet, planned for a later update |
 | A `firstBootCheck` message appears in the logs | not analysed; what it does to daily use is not known. (The `svcagent` crash listed here before is gone: the app was removed in v16.) |
 
 ### Not checked
