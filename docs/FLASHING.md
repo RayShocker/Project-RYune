@@ -11,7 +11,7 @@ Everything here wipes the phone, except an update from v16 to a later v16.x zip.
 - `adb` on your PC. If you also use WSL, keep the USB bridge to WSL **off** while Windows `adb` talks to TWRP, otherwise the two fight over the device.
 - Battery at 25 % or more (the installer refuses to start below that).
 - The ROM zip. The v16 zip is about 4.7 GB and the v15.1 zip 4.39 GB; neither fits on a FAT32 card or stick (4 GiB limit). For a clean install put
-  it in `/sdcard/TWRP/` (`adb push`, or MTP from the PC); for an update of v16, on a USB flash drive formatted exFAT, on an OTG adapter.
+  it in `/sdcard/TWRP/` (`adb push`, or MTP from the PC); for an update of v16, with `adb sideload` or on a USB flash drive formatted exFAT, on an OTG adapter.
 
 ## Order for the v16 zip
 
@@ -57,8 +57,19 @@ Format Data → Reboot → System.**
 
 **Update** (from v16 to a later v16.x zip). Your data is kept; do **not** Format Data.
 
-1. After Android has booted, TWRP cannot read `/sdcard` ([why](TROUBLESHOOTING.md#twrp-cannot-read-data-after-android-has-booted)),
-   so copy the zip to a USB flash drive (exFAT, on an OTG adapter; the zip is about 4.7 GB, so FAT32 does not work).
+After Android has booted, TWRP cannot read `/sdcard` ([why](TROUBLESHOOTING.md#twrp-cannot-read-data-after-android-has-booted)),
+so the zip comes from the PC (`adb sideload`) or from a USB flash drive.
+
+With `adb sideload` (no flash drive needed):
+
+1. *(Optional)* dry run: `adb shell touch /tmp/ryune_dryrun` **before** step 2 (`adb shell` does not work while sideload runs);
+   it should say `UPGRADE`.
+2. **TWRP → Advanced → ADB Sideload**; leave *Wipe Dalvik Cache* and *Wipe Cache* off; swipe.
+3. On the PC: `adb sideload <the zip>`. Wait for `DONE (upgrade): …`, then **Reboot → System**.
+
+With a USB flash drive:
+
+1. Copy the zip to a USB flash drive (exFAT, on an OTG adapter; the zip is about 4.7 GB, so FAT32 does not work).
 2. In TWRP's Install screen tap **Select Storage → USB OTG**.
 3. *(Optional)* dry run as above; it should say `UPGRADE`.
 4. **TWRP → Install →** the zip → swipe. Wait for `DONE (upgrade): …`, then **Reboot → System**.
@@ -76,7 +87,9 @@ Full log: `/tmp/ryune_install.log` (`adb pull /tmp/ryune_install.log`, or copy i
 `/tmp` lives in RAM, so the flags and the log are gone after TWRP reboots.
 
 Tested on the maintainer's phone (2026-12-06): a clean install over a just-formatted `/data` that still held keys of v15.1 (booted into
-Android without returning to TWRP), an update of v16 over v16 (data and keys kept), and the stop over an installed v15.1.
+Android without returning to TWRP), an update of v16 over v16 (data and keys kept), and the stop over an installed v15.1. On 2026-12-07 the update of v16 over v16 also ran with `adb sideload`
+(a dry run and a real run; every part was already identical, so nothing had to be written). A clean install with
+`adb sideload` was not tried.
 
 ## Order for the v15.1 zip (pre-release)
 

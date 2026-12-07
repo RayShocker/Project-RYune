@@ -32,6 +32,8 @@ The likely reason is that this TWRP does not support the encryption Android used
 What worked: **Wipe → Format Data**, `adb push` of the zip to `/sdcard/`, install, and only then the first boot of Android.
 So put the zip on the phone before the first boot, or use a USB flash drive on an OTG adapter: one formatted exFAT worked with v16 (2026-12-06). It must be exFAT or ext4, because the zip is larger than 4 GiB. A microSD card was **not tried**.
 
+For an update of v16, `adb sideload` also works (2026-12-07): the zip is read from the PC, not from `/sdcard`.
+
 ## TWRP is gone after the first normal boot (v15 and earlier)
 On v15 and earlier, the stock vendor rewrites the recovery partition with the Samsung recovery at every boot, so TWRP disappears.
 Fixed in v15.1. On v15.1, TWRP was still there after one boot; on v16 (development) it stayed through many boots (2026-12-05).
