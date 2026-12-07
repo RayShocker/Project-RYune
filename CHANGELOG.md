@@ -9,6 +9,12 @@ v16 is the first **stable** release; the builds before it were beta. Newest firs
 
 # ROM builds
 
+## v16.1 (in development)
+Not released yet.
+- Multi-CSC: the CSCs of all 88 countries and carriers of the S10's open-market package (`OXM`) are in the ROM, and `XID` (Indonesia)
+  stays. Your phone uses its own CSC; a phone whose code is not in the list uses `BTU`. Tested on the maintainer's phone (`XID`) on
+  2026-12-07: boots, SMS, mobile data and Wi-Fi work; VoLTE and other countries' codes are not tested yet
+
 ## v16
 The stable release (2026-12-06). Built from v15.1 and tested on the phone from 2026-11-29 to 2026-12-06.
 - Kernel: RayCore. It does not support inline encryption, so the ROM now uses software file-based encryption (one line of the vendor `fstab`)

@@ -47,6 +47,7 @@ State on 2026-12-05. "Checked" means that the maintainer tried it on **one** SM-
 | | installed from TWRP and booted, no bootloop | v15, v15.1 | 2026-11-24 |
 | Camera | the camera works | v14 | 2026-11-22 |
 | CSC / OMC | the check passed | v14 | 2026-11-22 |
+| | multi-CSC (88 codes of `OXM` + `XID`): the phone keeps its own CSC; SMS, mobile data and Wi-Fi work; VoLTE and other countries not tested | v16.1 (in development) | 2026-12-07 |
 | Calls (SIM XL) | VoLTE registers; incoming and outgoing calls with sound both ways | v14 | 2026-11-22 |
 | SMS | Messages app; receiving on SIM Indosat | v14 | 2026-11-22 |
 | | sending and receiving (no logs kept) | v15 | 2026-11-23 |
