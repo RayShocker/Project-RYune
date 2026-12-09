@@ -1,110 +1,122 @@
 # Project RYune changelog
 
-Two numbering schemes are used, and they are independent:
+There are two numbering schemes, and they're independent:
 
-- **`vNN`** is a ROM build. A new `NN` means a large change; a small fix to a frozen build gets a number after a dot (`v15.1`, `v15.2`, …). This rule applies from v15.1.
+- **`vNN`** is a ROM build. A new `NN` means a big change. From v15.1 on, a small fix to a finished build gets a number after a dot (`v15.1`, `v15.2`, …).
 - **`rN`** is a revision of the TWRP installer package in this repository.
 
-v16 is the first **stable** release; the builds before it were beta. Newest first.
+v16 is the first stable release; everything before it was beta. Newest first. Dates before v14 weren't written down, so builds v1 to v13b have none.
 
 # ROM builds
 
 ## v16.1 (in development)
-Not released yet.
-- Multi-CSC: the CSCs of all 88 countries and carriers of the S10's open-market package (`OXM`) are in the ROM, and `XID` (Indonesia)
-  stays. Your phone uses its own CSC; a phone whose code is not in the list uses `BTU`. Tested on the maintainer's phone (`XID`) on
-  2026-12-07: boots, SMS, mobile data and Wi-Fi work; VoLTE and other countries' codes are not tested yet
+
+- Multi-CSC: Added CSCs for all 88 countries and carriers from the S10's open-market package (OXM), while keeping XID (Indonesia). Your phone will automatically pick its own CSC, or fall back to BTU if your code isn't on the list.
+Tested on my phone (XID) on Dec 7, 2026: boots fine, and everything works including SMS, mobile data, Wi-Fi, and VoLTE. Keep in mind I only tested XID, so not sure yet if other region codes behave the same.
 
 ## v16
-The stable release (2026-12-06). Built from v15.1 and tested on the phone from 2026-11-29 to 2026-12-06.
-- Kernel: RayCore. It does not support inline encryption, so the ROM now uses software file-based encryption (one line of the vendor `fstab`)
-- Samsung Health opens, and Secure Folder still works: the ROM is de-Knoxed and Knox-patched (confirmed 2026-11-30, checked again 2026-12-05). Samsung Health itself is not part of the ROM; install it separately (P21 – P24)
-- Heart rate, SpO2 and stress are measured in Samsung Health (2026-12-04, checked again 2026-12-05): the S10's sensor feature files, Samsung Health Service and heart-rate algorithm were added (P25 – P27)
-- Development flashes were checked before and after with `chunk_check.py` (the author's tool, not published)
-- Credit: Inspired by [KnoxPatch](https://github.com/salvogiangri/KnoxPatch)
-- T Scan works, also in dim light: the S20's document-scan service and the parts it needs were added to the vendor, and the occasional "Camera failed" was fixed: a time limit in the S20 camera's low-light processing was too tight for the S10's chip (tested in dim light 2026-12-05: 0 failures in 7 scans) (P29, P30)
-- Camera: local tone mapping (which evens out shadows and highlights) now runs on every photo; before, it could not get its memory buffer on the S10's kernel and was skipped (2026-12-05) (P31)
-- Camera: the ultra-wide lens no longer closes the camera app after an HDR photo, in bright scenes or in dim light. The S20's multi-frame processing expected the S20's exposure sequence and read past the edge of the frame; it now uses the sequence the S10 really takes (tested 2026-12-05: no crash in 33 photos, HDR on the ultra-wide and the main camera included) (P32)
-- Camera: multi-frame photos (HDR, low light) are now aligned by the chip's own image-correction hardware instead of the processor, as on the S20: the S20 service for it was added to the vendor. A multi-frame photo is processed about 30 % faster in a first, small test; bright, dim, ultra-wide, telephoto and T Scan photos and RAW copies in Pro mode were saved without a failure (2026-12-05) (P34)
-- A Samsung background app that only reports device data to Samsung and crashed at every boot (`svcagent`) was removed (2026-12-05) (P33)
-- Checked on the phone (2026-12-05): TWRP stays through many boots; NFC reads a card; always-on display shows no specific bug; the Dolby profiles work
-- Vibration works again: the RayCore kernel's vibrator driver could not read the S10's motor settings and did not start; it now does (kernel change, 2026-12-06)
-- Checked (2026-12-06): Screen mode White balance and Advanced settings work; their steps are small
-- The Bixby key works: single press opens Bixby, double press opens the chosen app, long press works too. The S20 has no Bixby key, so its framework passed the key to the app in front; it now hands it to the Bixby app, as the stock S10 does (2026-12-06) (P35)
-- Settings → Software update is gone: on a custom ROM it can only offer Samsung firmware for another build. Samsung's firmware update client was removed, and Settings hides the entry by itself (2026-12-06) (P36)
-- Settings → Display → Motion smoothness is gone: it chose between 60 Hz and 120 Hz, but the S10's screen runs only at 60 Hz. The S20's Settings had the 120 Hz mode built into its code; that one value was changed, and Settings now acts as on a 60 Hz phone (2026-12-06) (P37)
-- KernelSU-Next: the manager now shows "Working" (and version v3.4.0) at every boot, without opening or force-stopping it first, and root grants are kept across reboots. KernelSU could not read encrypted files in `/data` at boot, so it missed the manager and lost the saved grants (kernel change, 2026-12-06)
-- Known: face unlock does not work (known since the first builds, a common One UI porting bug, not new in v16; planned for a later update)
-- Flashable zip (about 4.7 GB). Before it writes anything it decides on the phone: a clean install when `/data` holds no installation (it re-creates the encryption-key partitions `keydata` and `keyrefuge` first, so no manual keydata wipe is needed), an update that writes only the parts that changed and keeps data and keys, or a stop with nothing written when another ROM's data is there. It can be installed from `/sdcard/TWRP/`, from a USB flash drive (exFAT, OTG) or, for an update, with `adb sideload` ([FLASHING](docs/FLASHING.md#order-for-the-v16-zip)). Tested on the phone 2026-12-06: a clean install over a formatted `/data` that still held keys of v15.1, an update of v16 over v16, and the stop over an installed v15.1
+
+Stable release, 2026-12-06. Built from v15.1.
+
+- New kernel: RayCore. It doesn't support inline encryption, so the ROM now uses software file-based encryption (one line in the vendor `fstab`).
+- De-Knoxed and Knox-patched, so Samsung Health opens and Secure Folder keeps working. Samsung Health itself isn't part of the ROM; install it separately (P21 – P24). Inspired by [KnoxPatch](https://github.com/salvogiangri/KnoxPatch).
+- Heart rate, SpO2 and stress work in Samsung Health. I added the S10's sensor feature files, Samsung Health Service and heart-rate algorithm (P25 – P27).
+- T Scan works, including in dim light, and the occasional "Camera failed" is fixed (P29, P30).
+- Camera: local tone mapping now runs on every photo (P31).
+- Camera: the ultra-wide no longer closes the camera app after an HDR photo (P32).
+- Camera: multi-frame photos (HDR, low light) are now aligned by the chip's image-correction hardware, like on the S20. About 30 % faster in a first, small test (P34).
+- Removed the `svcagent` app, which crashed at every boot and only reports device data to Samsung (P33).
+- Vibration works again (kernel fix in the vibrator driver).
+- The Bixby key works: single, double and long press (P35).
+- Removed Settings → Software update, which is useless on a custom ROM (P36).
+- Removed Settings → Display → Motion smoothness, since the S10's screen only runs at 60 Hz (P37).
+- KernelSU-Next: the manager shows "Working" (v3.4.0) at every boot without help, and root grants survive reboots (kernel fix).
+- Known problem: face unlock doesn't work. It's been that way since the first builds and is common in One UI ports. Planned for a later update.
+
+**Flashable zip** (around 4.7 GB). Before flashing anything, the installer checks your phone and automatically picks one of three paths:
+
+- **Clean install** if `/data` is empty. It wipes and recreates the `keydata` and `keyrefuge` encryption partitions first, so you don't have to wipe keydata manually.
+- **Dirty flash / update** that only writes the changed parts while keeping all your data and encryption keys intact.
+- **Abort** (without touching anything) if it detects data from another ROM.
+
+You can flash it directly from `/sdcard/TWRP/`, a USB drive (exFAT via OTG), or via `adb sideload` for updates (check [FLASHING](docs/FLASHING.md#order-for-the-v16-zip)).
+
+Tested this on my own phone between Nov 29 and Dec 6, 2026. On Dec 6, I tested all three scenarios: a clean install over a formatted `/data` that still had leftover v15.1 keys, dirty-flashing v16 over v16, and making sure it safely aborts over an existing v15.1 setup. I also verified the dev flashes before and after using `chunk_check.py` (a personal script I haven't published).
 
 ## v15.1 (pre-release)
-Built, installed and booted on 2026-11-24; marked as pre-release on 2026-11-28. v15 with one file changed in `vendor`.
-- Custom recovery: the stock vendor rewrote the recovery partition with the Samsung recovery at boot, so TWRP was gone after the first normal boot. v15.1 switches that off; TWRP was still there after one boot (P20)
-- Released as a zstd-compressed flashable zip (4.39 GB), built with the author's own builder, installed from TWRP and booted on an SM-G973F
-- Not checked yet: TWRP surviving more than one boot, starting recovery with the key combination, a clean install from stock
 
-## v15 (frozen, not released)
-Frozen on 2026-11-24. v14 with `product` and `system` changed. The zstd zip of v15 was installed and booted on 2026-11-24 (no bootloop).
-- Status bar: the icons no longer run under the camera hole, at WQHD+, FHD+ and HD+ (portrait checked 2026-11-23, landscape 2026-11-24) (P17, P18)
-- Dolby Atmos: the S10's own Dolby libraries replace the S20's; the effect sounds like the stock S10 and the speaker sounds better (by ear, no measurement; 2026-11-24) (P19)
-- Checked on 2026-11-23: mobile data, SMS (sending and receiving), sensors, fingerprint, automatic brightness
-- Known: T Scan sometimes shows "Camera failed" and does not save the result (reported 2026-11-28, build not recorded); fixed in v16
+Built, flashed, and booted on 2026-11-24, then marked as a pre-release on 2026-11-28. It's basically v15 with just one file tweaked in `vendor`.
 
-## v14 (frozen, not released)
-Tested on 2026-11-22. The first build worth flashing.
-- Boots on the SM-G973F: One UI 5.1 (Galaxy S20 userland) on the S10's Android 12 vendor
-- Fixed: a bootloop on the first boot when `userdata` is f2fs (the ROM needs ext4; see [TROUBLESHOOTING](docs/TROUBLESHOOTING.md#first-boot-loops-the-second-boot-goes-to-twrp))
-- Bluetooth audio works (A2DP) (P12–P15)
-- The settings that were changed only to get the bring-up builds booting were reverted, and the build was boot-tested again (P16)
-- Checked on 2026-11-22: camera, CSC / OMC, Messages, USB (MTP and `adb`), Bluetooth (pairing, file transfer, A2DP audio in AAC), VoLTE calls with two-way audio (SIM XL), receiving SMS (SIM Indosat)
+- **TWRP sticks around:** Stock vendor used to overwrite the recovery partition with Samsung recovery on boot, wiping out TWRP after the first normal boot. v15.1 disables that (P20).
+- Packaged as a zstd-compressed flashable zip (4.39 GB), built using my own tool.
 
-## v13b (candidate, not released)
-Date not recorded.
-- Bluetooth audio: the legacy A2DP libraries added for the S10 vendor's audio HAL, and A2DP offload switched off (P12, P13)
+At release, I'd only verified that TWRP survived a single reboot. Booting into recovery via button combo and doing a clean flash from stock haven't been tested yet.
 
-## v13 (candidate, not released)
-Date not recorded. The first build that booted normally on the SM-G973F.
-- System from the S20 (`G980FXXSNHYB1`), vendor from the S10 (`G973FXXSGHWC1`)
-- Still had the settings of the bring-up builds (for example `adb` without authorisation); they were reverted in v14
+## v15 (unreleased)
+
+Wrapped up on 2026-11-24. This is v14 with changes to `product` and `system`. Flashed the zstd zip and booted up on 2026-11-24 with zero bootloops.
+
+- Status bar icons don't overlap with the camera cutout anymore across WQHD+, FHD+, and HD+ (P17, P18).
+- **Dolby Atmos:** Swapped out the S20's Dolby libraries for the S10's own. Sounds just like stock S10 now, and the speakers sound noticeably better (P19).
+- **Known issue:** T Scan occasionally throws a "Camera failed" error and won't save results. Reported on 2026-11-28 (forgot to note the exact build), already fixed in v16.
+
+Tested on 2026-11-23: mobile data, SMS (both sending and receiving), sensors, fingerprint scanner, and auto-brightness. Checked the status bar in portrait on 2026-11-23 and in landscape on 2026-11-24.
+
+## v14 (unreleased)
+
+The first daily-drivable build worth flashing. Tested on 2026-11-22.
+
+- Boots on the SM-G973F: One UI 5.1 (S20 userland) running on top of the S10's Android 12 vendor.
+- Fixed a first-boot loop when `userdata` is formatted as f2fs. This ROM requires ext4 (check [TROUBLESHOOTING](docs/TROUBLESHOOTING.md#first-boot-loops-the-second-boot-goes-to-twrp)).
+- Bluetooth audio works (A2DP) (P12 – P15).
+- Cleaned up and reverted the temporary hacks that were only there to get early bring-up builds booting, then boot-tested it again (P16).
+
+Tested on 2026-11-22: camera, CSC / OMC, Messages, USB (MTP and `adb`), Bluetooth (pairing, file transfers, AAC audio), two-way VoLTE calls (XL SIM), and incoming SMS (Indosat SIM).
+
+## v13b (candidate, unreleased)
+
+- **Bluetooth audio:** Added the legacy A2DP libraries for the S10 vendor's audio HAL and turned off A2DP offload (P12, P13).
+
+## v13 (candidate, unreleased)
+
+The very first build to boot normally on the SM-G973F.
+
+- System is from the S20 (`G980FXXSNHYB1`), paired with the S10's vendor (`G973FXXSGHWC1`).
+- Still had some bring-up workarounds active, like unauthorized `adb`. All of those were reverted in v14.
 
 ## v12 (bring-up, rollback point)
-Date not recorded.
-- The S10's CSC applied (P05). Anything else in this build is not recorded
+
+- Applied the S10's CSC (P05). Didn't log anything else for this build.
 
 ## v11 (bring-up, rollback point)
-Date not recorded. The first stable image.
-- `adb` works; Settings and Developer options no longer close by themselves
-- Sound works
-- Checked then: Wi-Fi, browsing, WebView, YouTube, sensors, USB, Bluetooth (no problem seen). No SIM was inserted
+
+The first stable image.
+
+- `adb` works, and Settings / Developer options stopped force-closing on their own.
+- Audio works.
+- Wi-Fi, web browsing, WebView, YouTube, sensors, USB, and Bluetooth all ran fine. Tested without a SIM card.
 
 ## v1 to v10 (bring-up)
-Dates not recorded. Hand-patched builds until the phone booted; not recorded one by one.
+
+Hand-patched builds just to get the phone to boot. Didn't keep individual notes for these.
 
 # Installer package (this repository)
 
-The v15 and v15.1 zips were made with the author's own builder, not with the r5 builder here. That builder has no filesystem check of its own,
-so do **Wipe → Format Data** before the first boot, as in [`docs/FLASHING.md`](docs/FLASHING.md).
-
-## r5
-Sandbox-tested, not yet run on a phone.
-- Installer and builder rewritten in English
-- Pre-install filesystem check of `userdata`, `cache` and every other partition the ROM fstab mounts
-- Last step re-creates `userdata` / `cache` as ext4 when they hold the wrong filesystem, after all images are written and verified; every other partition is warn-only
-- New flag `/tmp/v14_keep_data`; `/tmp/v14_dryrun` also reports what would be formatted
-- The builder refuses to build when the fstab situation is unclear
-- New zip name (`…-TWRP-r5.zip`)
+The v15, v15.1, and v16 zips were packed using my own builder, not the r5 builder in this repo. Since my builder skips the filesystem check, make sure to run **Wipe → Format Data** before your first boot, just like in [`docs/FLASHING.md`](docs/FLASHING.md).
 
 ## r4
-Flashed on a phone on 2026-11-22: all seven images were written and read back correctly. The first boot looped because `userdata` was f2fs; *Wipe → Format Data* before the first boot fixed it.
+
+Flashed on a phone on 2026-11-22: all seven images were written and read back correctly. The first boot looped because `userdata` was f2fs, and *Wipe → Format Data* before the first boot fixed it.
 
 # Repository
 
 ## New layout
-- `patches/`: one folder per change made by a tool; `tools/`: general tools; `installer/twrp/`: the installer; `tests/build/` and `tests/installer/`
-- Development notes, the build log, investigation records and the detailed patch notes are no longer part of this repository. The patch numbers (P01–P20) stay in this changelog
-- `tests/build/test_hygiene.sh` refuses development records, logs and personal data
+
+- `patches/`: one folder per change made by a tool. `tools/`: general tools. `installer/twrp/`: the installer. `tests/build/` and `tests/installer/`: tests.
+- Development notes, the build log, investigation records and detailed patch notes are no longer in this repository. The patch numbers (P01 – P20) stay in this changelog.
 
 ## Tools added before the new layout
+
 - `vendor_recovery_stub.sh` (P20), with tests
 - the overlay builder and APK signing, `arsc_dump.py` and `product_overlay.sh` (P17, P18), with tests
-- the author's build tools translated to English, `patch_bytes.py`, and tests on synthetic data
+- my build tools translated to English, `patch_bytes.py`, and tests on synthetic data

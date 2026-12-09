@@ -1,6 +1,0 @@
-/dev/block/by-name/userdata     /data   f2fs    noatime,nosuid,nodev,discard    wait,check,fileencryption=ice,quota
-/dev/block/by-name/userdata     /data   ext4    noatime,nosuid,nodev,noauto_da_alloc,discard,journal_checksum,data=ordered,errors=panic wait,check,fileencryption=ice,quota,reservedsize=128M
-/dev/block/by-name/cache        /cache  ext4    noatime,nosuid,nodev wait,check
-/dev/block/by-name/efs          /mnt/vendor/efs ext4 noatime wait,check
-/dev/block/platform/13d60000.ufs/by-name/keydata   /keydata   ext4 noatime wait,check,fileencryption=ice
-/dev/block/platform/13d60000.ufs/by-name/keyrefuge /keyrefuge ext4 noatime wait,check,fileencryption=ice
