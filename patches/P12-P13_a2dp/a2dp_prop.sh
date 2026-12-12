@@ -18,7 +18,7 @@ B=${B:-backup/system_new.v13b_odm_a2dp.img}
 mountpoint -q mnt/s && sudo umount mnt/s
 mkdir -p mnt/s
 # A second read-write mount of the same image would corrupt it: refuse if it is already attached to a loop device
-# (for example because mnt/new_system from mount_all.sh is still mounted).
+# (for example because mnt/new_system is still mounted).
 if [ -n "$(sudo losetup -j build/system_new.img --noheadings -O NAME 2>/dev/null)" ]; then
   echo "build/system_new.img is already attached to a loop device (is mnt/new_system still mounted?)."
   echo "Unmount it first (sudo umount mnt/new_system), then run this script again."; exit 1

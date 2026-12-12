@@ -4,7 +4,7 @@ One folder per change that is made by a tool. The number is the patch number use
 Changes that are not made by a tool here have no folder.
 
 Every tool works on images or mounted images on the PC (Linux / WSL) and does **not** write to the phone.
-Those that edit an image work on a copy, check it with `e2fsck`, and print the 4 KiB blocks and chunks that differ (for [`tools/flash-dev`](../tools/README.md#flash-dev-writing-one-image-during-development)).
+Those that edit an image work on a copy, check it with `e2fsck`, and print the 4 KiB blocks and chunks that differ.
 How to call each one is at the top of its file.
 
 | Folder | Patch | Image | What it changes | Needs |
@@ -12,15 +12,17 @@ How to call each one is at the top of its file.
 | [`P01-P03_identity/`](P01-P03_identity/) | P01–P03 | `system` | `patch1.sh`: device identity set to the S10's (`patch_identity.py`), the S10's feature files and root entries; backs up what it replaces | mounts, sudo |
 | [`P04_apex-flatten/`](P04_apex-flatten/) | P04 | `system` | `apex_flatten.py`: turns `.apex` / `.capex` files into directories | root, python3 |
 | [`P12-P13_a2dp/`](P12-P13_a2dp/) | P12, P13 | `system` | `a2dp_odm.sh`: legacy A2DP libraries into `/odm/lib` of the system image (not the `odm` partition). `a2dp_prop.sh`: A2DP offload switched off by property | mounts, sudo |
-| [`P17-P18_statusbar/`](P17-P18_statusbar/) | P17, P18 | `product` | `product_overlay.sh`: removes an overlay APK from, or adds one to, `/product/overlay`. `build_statusbar_rro.py`: builds `RYuneStatusBar.apk` (`final`) or the three test overlays (`bench`). `statusbar_bench.bat`: switches the test overlays on the phone and saves what it reads | mounts, sudo, python3, openssl; the bench needs Windows `adb` |
+| [`P17-P18_statusbar/`](P17-P18_statusbar/) | P17, P18 | `product` | `product_overlay.sh`: removes an overlay APK from, or adds one to, `/product/overlay`. `build_statusbar_rro.py`: builds `RYuneStatusBar.apk` (`final`) or the three test overlays (`bench`). `statusbar_bench.bat`: switches the test overlays on the phone and saves what it reads | mounts, sudo, python3, `zipalign` and `apksigner` (Android SDK build-tools); the bench needs Windows `adb` |
 | [`P20_recovery-stub/`](P20_recovery-stub/) | P20 | `vendor` | `vendor_recovery_stub.sh`: replaces `/vendor/bin/install-recovery.sh` with a stub, so the stock recovery is no longer written back at boot | mounts, sudo |
+| [`P21-P24_knox/`](P21-P24_knox/) | P21–P24 | `system` | `.patch` files: `services.jar`, `samsungkeystoreutils.jar` and `knoxsdk.jar` (smali), `build.prop` (Inspired by [KnoxPatch](https://github.com/salvogiangri/KnoxPatch)) | `baksmali`, `smali` |
+| [`P39_face-unlock/`](P39_face-unlock/) | P39 | `vendor`, `system` | `libsfshim.patch`: the face unlock shim. `README.md`: the files added, the byte patches and renames, the `floating_feature.xml` line | `git`, `aarch64-linux-gnu-gcc` |
 
-`build_statusbar_rro.py` uses the libraries in [`tools/apk/`](../tools/apk/).
+`build_statusbar_rro.py` needs `rrolib.py` from the same folder and writes unsigned APKs; sign them with `zipalign` and `apksigner`.
 
 ## All patches
 
 Every change of the ROM, in order, in one line each; the detail is kept in the maintainer's notes. P01 – P16 are in v14, P17 – P19 were added in v15, P20 in v15.1,
-and P21 – P37 belong to v16, which is still in development. A folder above exists only for the changes made by a published tool.
+P21 – P37 belong to v16, and P38 – P39 to v16.1. A folder above exists only for the changes made by a published tool or patch.
 
 | # | Build | Image | What it changes |
 | --- | --- | --- | --- |
@@ -61,3 +63,5 @@ and P21 – P37 belong to v16, which is still in development. A folder above exi
 | P35 | v16 | `system` | the S10's Bixby key works: `services.jar` now sends the key to the Bixby app, as on the stock S10 (the S20 has no Bixby key) |
 | P36 | v16 | `system` | the FotaAgent app (Samsung's firmware update client) is removed, and with it Settings → Software update, of no use on a custom ROM |
 | P37 | v16 | `system` | Settings → Display → Motion smoothness removed: the S10's screen runs only at 60 Hz, so Settings now acts as on a 60 Hz phone |
+| P38 | v16.1 | `product` | multi-CSC: the 88 customer codes of the S10's open-market CSC (OXM) added next to XID; default BTU |
+| P39 | v16.1 | `vendor`, `system` | face unlock: the S20 face HAL works with the S10's own face engine through a shim; the face enrol screen's punch-hole type in `floating_feature.xml` |

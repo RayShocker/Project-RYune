@@ -1,0 +1,16 @@
+From: RayShocker
+Subject: [PATCH] P23: wlan.wfd.hdcp and the WSM library
+
+Inspired by KnoxPatch (https://github.com/salvogiangri/KnoxPatch)
+Build: RYuneROM v16 (system.img 5061c4736621ddb35950e5216db35ad41a0d5e5d930cece3554595e8394b5567), v16.1 (system.img 6ac5a0d946f9ec25d0e3fa9ba2ecb7b50f6aea93c542e766d58d60da808687e9)
+Base: S20 G980FXXSNHYB1 /system/build.prop
+Also: truncate -s 0 system/lib/libhal.wsm.samsung.so system/lib64/libhal.wsm.samsung.so
+---
+diff --git a/system/build.prop b/system/build.prop
+--- a/system/build.prop
++++ b/system/build.prop
+@@ -197,3 +197,4 @@
+ persist.sys.usb.config=mtp
+ # end of file
+ 
++wlan.wfd.hdcp=disable

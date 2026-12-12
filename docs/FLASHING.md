@@ -82,7 +82,7 @@ This is the routine I used. It wipes all data on the phone. I got it installed a
 2. **TWRP → Install →** `Exynos9820_Repartitioner.zip`. Reboots on its own.
 3. **TWRP → Wipe → Format Data** (type `yes`) → reboot to recovery.
 4. **TWRP → Install →** `Exynos9820_cleaner.zip`. Reboots on its own.
-5. **TWRP → Wipe → Format Data** (type `yes`). The cleaner leaves `userdata` as f2fs, and Format Data switches it back to ext4 which this ROM requires ([why](TROUBLESHOOTING.md#first-boot-loops-the-second-boot-goes-to-twrp)).
+5. **TWRP → Wipe → Format Data** (type `yes`). The cleaner leaves `userdata` as f2fs, and Format Data switches it back to ext4 which this ROM requires ([why](TROUBLESHOOTING.md#first-boot-loops-and-the-second-boot-kicks-back-to-twrp)).
 6. Push the ROM zip to `/sdcard/` using `adb push` **before booting Android for the first time** (once Android boots, TWRP probably won't be able to read `/data`: [details](TROUBLESHOOTING.md#twrp-cannot-read-data-after-android-has-booted)).
 7. **TWRP → Install →** select the ROM zip → swipe. Once it prints `DONE`, go to **TWRP → Wipe → Format Data** (type `yes`).
 8. Reboot to system. First boot takes quite a while.
@@ -91,7 +91,7 @@ If the installer stops mid-write, flash the zip again until it says `DONE`. Don'
 
 ## Order for the r5 package of this repository
 
-I haven't run r5 on a real phone yet (check the [CHANGELOG](../CHANGELOG.md#r5)).
+I haven't run r5 on a real phone yet.
 
 1. **TWRP → Wipe → Format Data.** Type `yes`.
 2. Flash `Exynos9820_Cleaner.zip` (not hosted in this repo, see [`CLEANER.md`](CLEANER.md)). It reboots back into recovery on its own, so wait for TWRP.

@@ -1,0 +1,82 @@
+From: RayShocker
+Subject: [PATCH] P21: services.jar, device integrity check
+
+Build: RYuneROM v16 (system.img 5061c4736621ddb35950e5216db35ad41a0d5e5d930cece3554595e8394b5567), v16.1 (system.img 6ac5a0d946f9ec25d0e3fa9ba2ecb7b50f6aea93c542e766d58d60da808687e9)
+Base: S20 G980FXXSNHYB1 /system/framework/services.jar sha256 58cd3f506753cf768f10805e843b6b470162fce1c01895412dcc530ec902c4b9
+Dex: classes2.dex, baksmali d -a 33 --di false --sl classes2.dex -o classes2; smali a -a 33
+Also delete: /system/framework/oat/arm64/services.{odex,vdex,art}
+---
+diff --git a/classes2/com/android/server/knox/dar/DarManagerService.smali b/classes2/com/android/server/knox/dar/DarManagerService.smali
+--- a/classes2/com/android/server/knox/dar/DarManagerService.smali
++++ b/classes2/com/android/server/knox/dar/DarManagerService.smali
+@@ -520,48 +520,9 @@
+ .method public final checkDeviceIntegrity([Ljava/security/cert/Certificate;)Z
+     .registers 3
+ 
+-    const/4 p0, 0x0
+-
+-    aget-object p1, p1, p0
+-
+-    check-cast p1, Ljava/security/cert/X509Certificate;
+-
+-    :try_start_0
+-    new-instance v0, Lcom/android/server/knox/dar/AttestedCertParser;
+-
+-    invoke-direct {v0, p1}, Lcom/android/server/knox/dar/AttestedCertParser;-><init>(Ljava/security/cert/X509Certificate;)V
+-
+-    invoke-virtual {v0}, Lcom/android/server/knox/dar/AttestedCertParser;->getIntegrityStatus()Lcom/android/server/knox/dar/IntegrityStatus;
+-
+-    move-result-object p1
+-
+-    if-eqz p1, :cond_0
+-
+-    invoke-virtual {p1}, Lcom/android/server/knox/dar/IntegrityStatus;->getWarranty()I
+-
+-    move-result v0
+-
+-    if-nez v0, :cond_0
+-
+-    invoke-virtual {p1}, Lcom/android/server/knox/dar/IntegrityStatus;->getTrustBoot()I
+-
+-    move-result p1
+-    :try_end_0
+-    .catch Ljava/security/cert/CertificateParsingException; {:try_start_0 .. :try_end_0} :catch_0
+-
+-    if-nez p1, :cond_0
+-
+     const/4 p0, 0x1
+ 
+     return p0
+-
+-    :catch_0
+-    move-exception p1
+-
+-    invoke-virtual {p1}, Ljava/security/cert/CertificateParsingException;->printStackTrace()V
+-
+-    :cond_0
+-    return p0
+ .end method
+ 
+ .method public final checkSystemPermission()V
+diff --git a/classes2/com/android/server/knox/dar/IntegrityStatus.smali b/classes2/com/android/server/knox/dar/IntegrityStatus.smali
+--- a/classes2/com/android/server/knox/dar/IntegrityStatus.smali
++++ b/classes2/com/android/server/knox/dar/IntegrityStatus.smali
+@@ -244,6 +244,18 @@
+     goto/16 :goto_0
+ 
+     :cond_6
++    const/4 v0, 0x0
++
++    iput v0, p0, Lcom/android/server/knox/dar/IntegrityStatus;->mTrustBoot:I
++
++    iput v0, p0, Lcom/android/server/knox/dar/IntegrityStatus;->mWarranty:I
++
++    iput v0, p0, Lcom/android/server/knox/dar/IntegrityStatus;->mIcd:I
++
++    iput v0, p0, Lcom/android/server/knox/dar/IntegrityStatus;->mKernelStatus:I
++
++    iput v0, p0, Lcom/android/server/knox/dar/IntegrityStatus;->mSystemStatus:I
++
+     return-void
+ .end method
+ 

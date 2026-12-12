@@ -58,13 +58,13 @@ TWRP runs Android mksh and toybox 0.8.4 under the hood. All of these broke on a 
 
 The v15 and v15.1 zips were built using my personal builder rather than the script here. It follows the exact same core approach (plain shell script, hashes verified before writing, read-back checks after every write, strictly touching only the seven named partitions), but packs each image as a zstd stream alongside a static aarch64 `zstd` binary inside the zip. It also skips the filesystem check completely, meaning it never formats `userdata` / `cache` and doesn't use a `/tmp/v14_keep_data` flag.
 
-## What the sandbox tests can't prove
+## What only a device can prove
 
-The test suite (see [`../../tests/installer`](../../tests/installer)) runs against plain files on a PC using real mksh and toybox where possible. Two behaviors can only be proven on an actual device:
+Two behaviors can only be proven on an actual device:
 
 1. **Whether `umount /data` works in TWRP** while TWRP still has the zip open. Since the zip lives on `/sdcard` (which sits on `/data`), formatting it happens right at the end after all partitions are already written and verified. If unmounting fails, the installer simply stops and asks you to run *Wipe → Format Data* manually instead of forcing anything.
 2. **Whether TWRP's built-in `mke2fs` exists and matches Format Data.** It uses `-t ext4 -F` right now, which still needs to be cross-checked against `tune2fs -l /dev/block/by-name/userdata` on a partition freshly formatted by TWRP itself.
 
-## Safety rules enforced by the builder and tests
+## Safety rules enforced by the builder
 
 Check [`../../docs/PARTITIONS.md`](../../docs/PARTITIONS.md) for the full breakdown. To sum it up: images are only ever flashed to seven specific partitions, auto-repair is strictly restricted to formatting `userdata` and `cache` as ext4, and everything else remains strictly read-only.

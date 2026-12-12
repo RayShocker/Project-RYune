@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """Builds the RYune status bar overlay (patch P18), or the three test overlays of the bench that led to it.
 
-  build_statusbar_rro.py final OUTDIR TEMPLATE_APK [KEY.pem CERT.pem]
-      OUTDIR/RYuneStatusBar.apk: a STATIC overlay (package org.ryune.statusbar.overlay, target "android", priority 1)
-  build_statusbar_rro.py bench OUTDIR TEMPLATE_APK [KEY.pem CERT.pem]
-      OUTDIR/RYuneSB_a.apk, _b.apk, _c.apk: three MUTABLE overlays (org.ryune.sb.a/b/c) that can be switched with
+  build_statusbar_rro.py final OUTDIR TEMPLATE_APK
+      OUTDIR/RYuneStatusBar-unsigned.apk: a STATIC overlay (package org.ryune.statusbar.overlay, target "android", priority 1)
+  build_statusbar_rro.py bench OUTDIR TEMPLATE_APK
+      OUTDIR/RYuneSB_a-unsigned.apk, _b, _c: three MUTABLE overlays (org.ryune.sb.a/b/c) that can be switched with
       `cmd overlay enable|disable --user 0 PACKAGE` without flashing again (see statusbar_bench.bat)
 
 TEMPLATE_APK is the S20's own framework overlay, /product/overlay/framework-res__auto_generated_rro_product.apk
 (`G980FXXSNHYB1`, sha256 76cf1144c52854f0991c0e9b7b760b42231e09fd6abe7d5b31e36f29d39d8ce3), the file that patch P17 removes.
 Only its binary manifest is used, with the package name replaced; so no Samsung resource ends up in the result.
-Without KEY / CERT a throw-away RSA key is made next to every APK (APK.key.pem, APK.cert.pem). The APK differs byte for
-byte between runs for that reason; resources.arsc and AndroidManifest.xml do not.
+The APKs are unsigned. Align and sign them with zipalign and apksigner from the Android SDK build-tools (the commands are
+printed at the end). resources.arsc and AndroidManifest.xml are the same byte for byte on every run.
 
 Where the numbers come from (P18):
   * the three paddings are the S10 vendor overlay's pixel values on the panel's native 1440 x 3040 grid, written in
@@ -21,8 +21,8 @@ Where the numbers come from (P18):
     and last word, because Samsung's SystemUI decides on which side the hole is by reading the text.
 """
 import os, struct, sys, zipfile
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools', 'apk'))
-import rrolib, sign_apk
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import rrolib
 
 XDPI = 554.181                      # xdpi of the S10 panel ("density 560 (554.181 x 551.542)" in dumpsys display)
 UNIT_MM, RADIX_8P15 = 5, 2
@@ -135,19 +135,22 @@ def clear_is_static(axml):
 
 
 # ------------------------------------------------------------------ building
-def make_apk(dst, package, spec, px, manifest, key, cert):
+def make_apk(dst, package, spec, px, manifest):
     arsc = rrolib.build_arsc(table(package, spec, px))
-    raw = dst + '.unsigned.zip'
-    with zipfile.ZipFile(raw, 'w') as z:
+    with zipfile.ZipFile(dst, 'w') as z:
         for name, data, method in (('resources.arsc', arsc, zipfile.ZIP_STORED), ('AndroidManifest.xml', manifest, zipfile.ZIP_DEFLATED)):
             zi = zipfile.ZipInfo(name, (2009, 1, 1, 0, 0, 0))
             zi.compress_type = method
             zi.external_attr = 0o644 << 16
             z.writestr(zi, data)
-    try:
-        sign_apk.main(raw, dst, key, cert)
-    finally:
-        os.remove(raw)
+
+
+def print_sign(dsts):
+    print('sign (Android SDK build-tools; KEY.pk8 / CERT.x509.pem = your key):')
+    for d in dsts:
+        a, o = d.replace('-unsigned.apk', '-aligned.apk'), d.replace('-unsigned.apk', '.apk')
+        print('   zipalign -p -f 4 %s %s' % (d, a))
+        print('   apksigner sign --key KEY.pk8 --cert CERT.x509.pem --out %s %s' % (o, a))
 
 
 def template_manifest(template):
@@ -160,38 +163,42 @@ def template_manifest(template):
     return axml
 
 
-def build_final(outdir, template, key=None, cert=None):
+def build_final(outdir, template):
     os.makedirs(outdir, exist_ok=True)
     manifest = replace_package(template_manifest(template), TEMPLATE_PACKAGE, FINAL_PACKAGE)
-    dst = os.path.join(outdir, 'RYuneStatusBar.apk')
-    make_apk(dst, FINAL_PACKAGE, FINAL_SPEC, FINAL_PX, manifest, key, cert)
+    dst = os.path.join(outdir, 'RYuneStatusBar-unsigned.apk')
+    make_apk(dst, FINAL_PACKAGE, FINAL_SPEC, FINAL_PX, manifest)
     print('final  %s  %d bytes  (static)' % (FINAL_PACKAGE, os.path.getsize(dst)))
     print('   spec: %r' % FINAL_SPEC)
     for n in sorted(FINAL_PX):
         data, mm = mm_data(FINAL_PX[n])
         print('   %-38s %4d px -> %.4f mm (data 0x%08x)' % (n, FINAL_PX[n], mm, data))
+    print_sign([dst])
 
 
-def build_bench(outdir, template, key=None, cert=None):
+def build_bench(outdir, template):
     os.makedirs(outdir, exist_ok=True)
     base = clear_is_static(template_manifest(template))
+    dsts = []
     for v, cfg in sorted(VARIANTS.items()):
         pkg = 'org.ryune.sb.' + v
-        dst = os.path.join(outdir, 'RYuneSB_%s.apk' % v)
-        make_apk(dst, pkg, cfg['spec'], cfg['px'], replace_package(base, TEMPLATE_PACKAGE, pkg), key, cert)
+        dst = os.path.join(outdir, 'RYuneSB_%s-unsigned.apk' % v)
+        make_apk(dst, pkg, cfg['spec'], cfg['px'], replace_package(base, TEMPLATE_PACKAGE, pkg))
+        dsts.append(dst)
         print('variant %s  %s  %d bytes  (mutable)' % (v, pkg, os.path.getsize(dst)))
         print('   spec: %r' % cfg['spec'])
         for n in sorted(cfg['px']):
             data, mm = mm_data(cfg['px'][n])
             print('   %-38s %6d px -> %9.4f mm (data 0x%08x)' % (n, cfg['px'][n], mm, data))
+    print_sign(dsts)
 
 
 def main(argv):
-    if len(argv) not in (3, 5) or argv[0] not in ('final', 'bench'):
+    if len(argv) != 3 or argv[0] not in ('final', 'bench'):
         print(__doc__)
         return 2
     try:
-        (build_final if argv[0] == 'final' else build_bench)(argv[1], argv[2], *argv[3:])
+        (build_final if argv[0] == 'final' else build_bench)(argv[1], argv[2])
     except (ValueError, OSError, SystemExit) as e:
         print('build_statusbar_rro: %s' % e, file=sys.stderr)
         return 1

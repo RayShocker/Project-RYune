@@ -18,7 +18,7 @@ BASE_IMG=${BASE_IMG:-backup/system_new.v13_stageA_ok.img}
 for m in mnt/s mnt/s10vendor; do mountpoint -q $m && sudo umount $m; done
 mkdir -p mnt/s mnt/s10vendor
 # A second read-write mount of the same image would corrupt it: refuse if it is already attached to a loop device
-# (for example because mnt/new_system from mount_all.sh is still mounted).
+# (for example because mnt/new_system is still mounted).
 if [ -n "$(sudo losetup -j build/system_new.img --noheadings -O NAME 2>/dev/null)" ]; then
   echo "build/system_new.img is already attached to a loop device (is mnt/new_system still mounted?)."
   echo "Unmount it first (sudo umount mnt/new_system), then run this script again."; exit 1

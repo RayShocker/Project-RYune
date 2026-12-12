@@ -1,7 +1,7 @@
 # Third-party notices
 
 This file is about software that is **not** written by this project and that travels inside the author's own zips. It is not in this
-repository: the repository holds the scripts, tests and documentation, which [LICENSE](LICENSE) covers. The recovery, repartition and
+repository: the repository holds the scripts and documentation, which [LICENSE](LICENSE) covers. The recovery, repartition and
 cleaner packages that the flashing procedure uses are listed with their authors in the [README](README.md#credits-and-sources).
 
 ## Zstandard (`zstd` 1.5.7)

@@ -9,7 +9,7 @@
 # script (a regular file that contains "applypatch" and "recovery-from-boot.p", and is not the stub already); print its inode,
 # mode, owner and SELinux label; write the stub into THE SAME FILE (tee: same inode, so the same owner, mode and label) and print
 # them again, stopping if one of them changed; unmount; e2fsck -fn; mount DST read-only and compare the file with the stub; list
-# the 4 KiB blocks that differ from SRC (and the chunks they are in, for the flash-dev tools); print the sha256 of DST.
+# the 4 KiB blocks that differ from SRC (and the chunks they are in); print the sha256 of DST.
 # If anything fails, DST is deleted (so that a half-made image cannot be flashed); KEEP_ON_FAIL=1 keeps it for a look.
 #
 # Why the stub sets the property: the stock script ends by setting vendor.ota.recovery.status (200 when the recovery is
@@ -20,7 +20,7 @@
 #   SRC_SHA256   refuse unless SRC.img has this sha256 (all of it, or its first characters)
 #   MNT          mount point (default: a temporary folder)
 #   CB           chunk size in 4 KiB blocks for the estimate (default 25600)
-#   E2FSCK       the e2fsck to run (default: e2fsck); the tests put a fake one here
+#   E2FSCK       the e2fsck to run (default: e2fsck)
 #   KEEP_ON_FAIL set to 1 to keep DST after a failure
 set -u
 CB=${CB:-25600}
@@ -120,4 +120,4 @@ print('   differing blocks / chunk:', ' '.join('%d:%d' % (c, chunks[c]) for c in
 PY
 sha256sum "$DST"
 echo
-echo "DONE. Image ready: $DST (the phone was not touched). Flash only the differing chunks, see tools/README.md (flash-dev)."
+echo "DONE. Image ready: $DST (the phone was not touched)."

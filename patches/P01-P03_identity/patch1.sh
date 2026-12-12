@@ -4,7 +4,7 @@
 #   - change the device identity in build.prop from S20 to S10 (patch_identity.py),
 #   - copy the S10's floating_feature.xml, camera-feature.xml and libSribStarEffect.camera.samsung.so,
 #   - copy the root entries dpolicy, persist, lib and publiccert.pem from the S10 system if the image does not have them.
-# Needs both images mounted first (tools/extract/mount_all.sh). Needs sudo. Does NOT write to the phone.
+# Needs both images mounted first ($PORT/mnt/new_system read-write, $PORT/mnt/s10system read-only). Needs sudo. Does NOT write to the phone.
 #
 # Environment:
 #   PORT  project folder (default: $HOME/port)
