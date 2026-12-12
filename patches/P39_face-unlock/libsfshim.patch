@@ -1,0 +1,476 @@
+From: RayShocker
+Subject: [PATCH] P39: libsfshim, face unlock shim
+
+Build: RYuneROM v16.1 (vendor.img d3db78dccc07764ba125c7bf08caed845defb308c6a2bb18e65b4ff2e9007563)
+Output: /vendor/lib64/libsfshim.so, 22264 B, sha256 8b94404cb593f8f4c2fdf843f7d11c8cfdba46fd14e944bbf7c5f946e4399ce5
+---
+diff --git a/shim/libsfshim.c b/shim/libsfshim.c
+new file mode 100644
+--- /dev/null
++++ b/shim/libsfshim.c
+@@ -0,0 +1,465 @@
++#include <stdint.h>
++#include <stddef.h>
++#include <stdarg.h>
++
++#define EXPORT __attribute__((visibility("default")))
++#define RTLD_NOW 2
++#define RTLD_LOCAL 0
++#define LOG_DEBUG 3
++#define LOG_INFO 4
++#define LOG_WARN 5
++#define LOG_ERROR 6
++#define TAG "sfshim"
++
++extern void *dlopen(const char *name, int flags);
++extern void *dlsym(void *handle, const char *sym);
++extern char *dlerror(void);
++extern int __android_log_print(int prio, const char *tag, const char *fmt, ...);
++extern void *memcpy(void *d, const void *s, size_t n);
++extern void *memset(void *d, int c, size_t n);
++extern size_t strlen(const char *s);
++extern void *malloc(size_t n);
++extern void free(void *p);
++typedef struct { int32_t priv[10]; } pthread_mutex_t;
++extern int pthread_mutex_lock(pthread_mutex_t *m);
++extern int pthread_mutex_unlock(pthread_mutex_t *m);
++
++#define LOGD(...) __android_log_print(LOG_DEBUG, TAG, __VA_ARGS__)
++#define LOGI(...) __android_log_print(LOG_INFO, TAG, __VA_ARGS__)
++#define LOGW(...) __android_log_print(LOG_WARN, TAG, __VA_ARGS__)
++#define LOGE(...) __android_log_print(LOG_ERROR, TAG, __VA_ARGS__)
++
++typedef long (*fn8_t)(long, long, long, long, long, long, long, long);
++
++static pthread_mutex_t g_lock;
++static void *g_lib;
++
++static void *real(const char *name)
++{
++    void *p;
++    pthread_mutex_lock(&g_lock);
++    if (!g_lib) {
++        g_lib = dlopen("libsecfr_engS10.so", RTLD_NOW | RTLD_LOCAL);
++        if (!g_lib)
++            LOGE("dlopen libsecfr_engS10.so gagal: %s", dlerror());
++        else
++            LOGI("libsecfr_engS10.so dimuat (mesin C S10)");
++    }
++    p = g_lib ? dlsym(g_lib, name) : 0;
++    pthread_mutex_unlock(&g_lock);
++    if (!p)
++        LOGE("simbol %s tidak ada di mesin S10", name);
++    return p;
++}
++
++#define CALL(name, ...) ({ fn8_t f_ = (fn8_t)real(name); f_ ? f_(__VA_ARGS__) : -1L; })
++
++#define PATH_MAX_ 128
++#define SID_MAX 0x400
++#define TMPL_MAX 0x80000
++#define MAX_TMPLS 8
++static uint32_t g_uid;
++static char g_path[PATH_MAX_] = "/data/vendor_de/0/facedata";
++static uint32_t g_pathlen = 26;
++static uint8_t g_sid[SID_MAX];
++static uint32_t g_sidlen;
++static uint8_t g_tmpl[TMPL_MAX];
++static uint32_t g_tlen;
++static uint32_t g_identified;
++static char g_taver[256];
++static int g_taload;
++static struct { uint8_t *p; uint32_t len, id; } g_pend[MAX_TMPLS];
++static int g_npend;
++
++static void set_path(const char *p, uint32_t len)
++{
++    if (!p || !len || len >= PATH_MAX_)
++        return;
++    memcpy(g_path, p, len);
++    g_path[len] = 0;
++    g_pathlen = len;
++}
++
++static void set_sid(const void *p, uint32_t len)
++{
++    if (!p || !len || len > SID_MAX)
++        return;
++    memcpy(g_sid, p, len);
++    g_sidlen = len;
++}
++
++static void drop_pending(void)
++{
++    int i;
++    for (i = 0; i < g_npend; i++)
++        free(g_pend[i].p);
++    g_npend = 0;
++}
++
++#define S20_FI 104
++#define S10_FI 40
++#define MAX_FRAMES 8
++#define PROT_RW 3
++#define MAP_SHARED_ 1
++extern int ashmem_create_region(const char *name, size_t size);
++extern void *mmap(void *addr, size_t len, int prot, int flags, int fd, long off);
++extern int munmap(void *addr, size_t len);
++extern int close(int fd);
++
++struct slot { int fd; uint8_t *map; size_t cap; };
++struct pool { pthread_mutex_t lock; const char *name; struct slot s[MAX_FRAMES]; };
++static struct pool g_prev = { .name = "sfshim-preview" };
++static struct pool g_frm = { .name = "sfshim-frame" };
++static int g_logframes;
++
++static int slot_reserve(struct pool *p, struct slot *s, size_t need)
++{
++    size_t cap;
++    int fd;
++    void *m;
++    if (s->fd > 0 && s->cap >= need)
++        return 0;
++    if (s->fd > 0) {
++        munmap(s->map, s->cap);
++        close(s->fd);
++        s->fd = 0; s->map = 0; s->cap = 0;
++    }
++    cap = (need + 4095) & ~(size_t)4095;
++    fd = ashmem_create_region(p->name, cap);
++    if (fd < 0) {
++        LOGE("ashmem_create_region(%zu) gagal: %d", cap, fd);
++        return -1;
++    }
++    m = mmap(0, cap, PROT_RW, MAP_SHARED_, fd, 0);
++    if (m == (void *)-1) {
++        LOGE("mmap ashmem %zu gagal", cap);
++        close(fd);
++        return -1;
++    }
++    s->fd = fd; s->map = m; s->cap = cap;
++    LOGI("%s: region baru fd=%d %zu B", p->name, fd, cap);
++    return 0;
++}
++
++static uint32_t rd32(const uint8_t *p) { uint32_t v; memcpy(&v, p, 4); return v; }
++static const uint8_t *rdptr(const uint8_t *p) { const uint8_t *v; memcpy(&v, p, 8); return v; }
++
++static int conv_frames(uint32_t n, const uint8_t *src, uint8_t *dst, struct pool *p)
++{
++    uint32_t i;
++    if (!src || n == 0 || n > MAX_FRAMES) {
++        LOGE("konversi frame: n=%u src=%p", n, src);
++        return -1;
++    }
++    memset(dst, 0, (size_t)n * S10_FI);
++    for (i = 0; i < n; i++) {
++        const uint8_t *f = src + (size_t)i * S20_FI;
++        uint8_t *b = dst + (size_t)i * S10_FI;
++        uint32_t size = rd32(f + 28);
++        int32_t ylen = (int32_t)rd32(f + 64), blen = (int32_t)rd32(f + 68), clen = (int32_t)rd32(f + 72);
++        const uint8_t *y = rdptr(f + 40), *pb = rdptr(f + 48), *pc = rdptr(f + 56);
++        size_t data, need;
++        struct slot *s = &p->s[i];
++        if (g_logframes > 0) {
++            g_logframes--;
++            LOGD("frame[%u] fd=%d meta=%u,%u,%u,%u,%u,%u size=%u off=%u sec=%u Y=%p/%d B=%p/%d C=%p/%d", i,
++                 (int)rd32(f), rd32(f + 4), rd32(f + 8), rd32(f + 12), rd32(f + 16), rd32(f + 20), rd32(f + 24),
++                 size, rd32(f + 32), f[76], y, ylen, pb, blen, pc, clen);
++        }
++        memcpy(b + 4, f + 4, 24);
++        memcpy(b + 0x1c, f + 28, 4);
++        if (f[76]) {
++            memcpy(b + 0, f + 0, 4);
++            memcpy(b + 0x20, f + 32, 4);
++            b[0x24] = f[76];
++            continue;
++        }
++        if (!y || ylen <= 0 || clen < 0 || blen < 0) {
++            LOGE("frame[%u] non-secure tidak valid: Y=%p/%d B=%p/%d C=%p/%d", i, y, ylen, pb, blen, pc, clen);
++            return -1;
++        }
++        data = (size_t)ylen + (size_t)clen + ((pb && blen > 0) ? 1 : 0);
++        need = data > size ? data : size;
++        if (!size || slot_reserve(p, s, need))
++            return -1;
++        memcpy(s->map, y, (size_t)ylen);
++        if (pc && clen > 0)
++            memcpy(s->map + ylen, pc, (size_t)clen);
++        if (pb && blen > 0)
++            s->map[(size_t)ylen + (size_t)clen] = pb[blen - 1];
++        if (need > data)
++            memset(s->map + data, 0, need - data);
++        memcpy(b + 0, &s->fd, 4);
++    }
++    return 0;
++}
++
++#define PASS(sym, target) \
++    EXPORT long sym(long a, long b, long c, long d, long e, long f, long g, long h) \
++    { return CALL(target, a, b, c, d, e, f, g, h); }
++
++PASS(sec_fr_engine_init, "sab_fr_engine_init")
++PASS(sec_fr_engine_pre_enroll, "sec_fr_engine_pre_enroll")
++PASS(sec_fr_engine_get_security_level, "sec_fr_engine_get_security_level")
++PASS(sec_fr_engine_send_hat_hmackey, "sec_fr_engine_send_hat_hmackey")
++PASS(sec_fr_engine_cache_hat_hmackey, "sec_fr_engine_cache_hat_hmackey")
++PASS(sec_fr_engine_init_library, "sec_fr_engine_init_library")
++PASS(sec_fr_engine_set_initialize, "sec_fr_engine_set_initialize")
++PASS(sec_fr_engine_update_template, "sec_fr_engine_update_template")
++
++EXPORT long sec_fr_engine_deinit(long a, long b, long c, long d, long e, long f, long g, long h)
++{
++    return CALL("sai_fr_engine_deinit", a, b, c, d, e, f, g, h);
++}
++
++EXPORT long sec_fr_engine_get_auth_id(const uint8_t *sid, uint32_t len, uint64_t *id)
++{
++    set_sid(sid, len);
++    return CALL("sec_fr_engine_get_auth_id", (long)sid, (long)len, (long)id, 0, 0, 0, 0, 0);
++}
++
++EXPORT long sec_fr_engine_init_enroll(const void *hat, const void *enc, uint32_t enclen, uint32_t uid,
++                                      uint32_t faceid, const char *path, uint32_t pathlen)
++{
++    long r;
++    g_uid = uid;
++    set_path(path, pathlen);
++    g_tlen = 0;
++    g_logframes = 2;
++    r = CALL("sec_fr_engine_init_enroll", (long)hat, (long)enc, (long)enclen, (long)uid, (long)g_path,
++             (long)g_pathlen, 0, 0);
++    LOGI("init_enroll uid=%u faceID=%u path=%s -> %ld", uid, faceid, g_path, r);
++    return r;
++}
++
++EXPORT long sec_fr_engine_on_enroll_frame(uint32_t n, const uint8_t *fi, void *result)
++{
++    uint8_t buf[MAX_FRAMES * S10_FI];
++    uint32_t tlen = 0;
++    uint32_t r10[16];
++    uint32_t *r20 = result;
++    long r;
++    memset(r10, 0, sizeof(r10));
++    if (r20)
++        r10[4] = r20[4];
++    pthread_mutex_lock(&g_frm.lock);
++    if (conv_frames(n, fi, buf, &g_frm)) {
++        pthread_mutex_unlock(&g_frm.lock);
++        return -1;
++    }
++    r = CALL("sec_fr_engine_on_enroll_frame", (long)n, (long)buf, (long)g_tmpl, (long)&tlen, (long)r10, 0, 0, 0);
++    pthread_mutex_unlock(&g_frm.lock);
++    if (r == 0 && tlen > 0 && tlen <= TMPL_MAX)
++        g_tlen = tlen;
++    LOGD("on_enroll_frame S10 n=%u -> %ld progres=%u kacamata=%u state=%u tlen=%u", n, r, r10[2], r10[3], r10[4],
++         tlen);
++    if (r20 && r != 1 && r >= 0) {
++        r20[1] = r10[2];
++        r20[2] = r10[3];
++        r20[3] = (uint32_t)r;
++        r20[4] = r10[4];
++        memcpy(&r20[5], &r10[5], 16);
++        return 0;
++    }
++    return r;
++}
++
++EXPORT long sec_fr_engine_enrolled(uint8_t *sid, uint32_t *sidlen, uint64_t *authid, uint8_t *tmpl, uint32_t *tlen)
++{
++    long r = CALL("sec_fr_engine_enrolled", (long)sid, (long)sidlen, (long)authid, 0, 0, 0, 0, 0);
++    if (r == 0) {
++        if (sid && sidlen)
++            set_sid(sid, *sidlen);
++        if (tmpl && tlen) {
++            if (g_tlen)
++                memcpy(tmpl, g_tmpl, g_tlen);
++            *tlen = g_tlen;
++        }
++        if (!g_tlen)
++            LOGE("enrolled: template dari on_enroll_frame kosong");
++    }
++    LOGI("enrolled -> %ld sidLen=%u tmplLen=%u", r, sidlen ? *sidlen : 0, g_tlen);
++    return r;
++}
++
++EXPORT long sec_fr_engine_init_template(const char *path, uint32_t pathlen, const uint8_t *sid, uint32_t sidlen,
++                                        uint32_t uid, void *hat)
++{
++    (void)hat;
++    set_path(path, pathlen);
++    set_sid(sid, sidlen);
++    g_uid = uid;
++    drop_pending();
++    LOGI("init_template uid=%u path=%s sidLen=%u", uid, g_path, sidlen);
++    return 0;
++}
++
++EXPORT long sec_fr_engine_send_template(const uint8_t *data, uint32_t len, uint32_t faceid, uint32_t *out)
++{
++    uint8_t *p;
++    if (out)
++        *out = 0;
++    if (!data || !len || len > TMPL_MAX || g_npend >= MAX_TMPLS) {
++        LOGE("send_template faceID=%u len=%u ditolak (npend=%d)", faceid, len, g_npend);
++        return -1;
++    }
++    p = malloc(len);
++    if (!p)
++        return -1;
++    memcpy(p, data, len);
++    g_pend[g_npend].p = p;
++    g_pend[g_npend].len = len;
++    g_pend[g_npend].id = faceid;
++    g_npend++;
++    return 0;
++}
++
++EXPORT long sec_fr_engine_init_authenticate(const uint8_t *chal, uint32_t challen, uint32_t usage,
++                                            const uint8_t *opt, uint32_t optlen)
++{
++    long r;
++    int i;
++    (void)opt;
++    g_identified = 0;
++    g_logframes = 2;
++    r = CALL("sec_fr_engine_init_authenticate", (long)g_uid, (long)g_path, (long)g_pathlen, (long)chal,
++             (long)challen, (long)usage, 0, 0);
++    LOGI("init_authenticate uid=%u usage=%u chalLen=%u optLen=%u -> %ld; kirim %d template",
++         g_uid, usage, challen, optlen, r, g_npend);
++    for (i = 0; r == 0 && i < g_npend; i++) {
++        r = CALL("sec_fr_engine_send_template", (long)g_pend[i].p, (long)g_pend[i].len, (long)g_pend[i].id,
++                 0, 0, 0, 0, 0);
++        if (r)
++            LOGE("send_template S10 faceID=%u gagal %ld", g_pend[i].id, r);
++    }
++    drop_pending();
++    return r;
++}
++
++EXPORT long sec_fr_engine_on_authenticate_frame(uint32_t n, const uint8_t *fi, uint32_t *result)
++{
++    uint8_t buf[MAX_FRAMES * S10_FI];
++    uint32_t r10[16];
++    uint32_t *r20 = result;
++    uint32_t st;
++    long r;
++    memset(r10, 0, sizeof(r10));
++    if (r20)
++        r10[4] = r20[4];
++    pthread_mutex_lock(&g_frm.lock);
++    if (conv_frames(n, fi, buf, &g_frm)) {
++        pthread_mutex_unlock(&g_frm.lock);
++        return -1;
++    }
++    r = CALL("sec_fr_engine_on_authenticate_frame", (long)n, (long)buf, (long)r10, 0, 0, 0, 0, 0);
++    pthread_mutex_unlock(&g_frm.lock);
++    if (r == 1 || r < 0) {
++        LOGW("on_authenticate_frame S10 n=%u -> %ld (error mesin; biasanya sesi dibatalkan/timeout)", n, r);
++        return r;
++    }
++    st = r == 0 ? r10[1] : (uint32_t)r;
++    if (r == 0) {
++        g_identified = r10[1];
++        LOGI("on_authenticate_frame S10 n=%u -> 0 status=%u state=%u", n, st, r10[4]);
++    } else {
++        LOGD("on_authenticate_frame S10 n=%u -> %ld status=%u state=%u", n, r, st, r10[4]);
++    }
++    if (r20) {
++        r20[3] = st;
++        r20[4] = r10[4];
++        memcpy(&r20[5], &r10[5], 16);
++    }
++    return 0;
++}
++
++EXPORT long sec_fr_engine_authenticated(uint32_t w0, void *hat, uint64_t *authid, uint8_t *wrapped,
++                                        uint32_t *wlen, uint32_t *faceid)
++{
++    long r = CALL("sec_fr_engine_authenticated", (long)g_identified, (long)hat, (long)g_sid, (long)g_sidlen,
++                  (long)authid, (long)wrapped, (long)wlen, (long)faceid);
++    LOGI("authenticated (S20 w0=%u, identified=%u, sidLen=%u) -> %ld", w0, g_identified, g_sidlen, r);
++    return r;
++}
++
++EXPORT long sec_fr_engine_get_preview_frame_nv21(const uint8_t *fi, void *out, uint32_t w2)
++{
++    uint8_t buf[S10_FI];
++    long r;
++    pthread_mutex_lock(&g_prev.lock);
++    if (conv_frames(1, fi, buf, &g_prev)) {
++        pthread_mutex_unlock(&g_prev.lock);
++        return -1;
++    }
++    r = CALL("sec_fr_engine_get_preview_frame_nv21", (long)buf, (long)out, (long)w2, 0, 0, 0, 0, 0);
++    pthread_mutex_unlock(&g_prev.lock);
++    return r;
++}
++
++EXPORT long sec_fr_engine_get_ta_version(char *out)
++{
++    size_t n = strlen(g_taver);
++    if (out)
++        memcpy(out, g_taver, n + 1);
++    return 0;
++}
++
++EXPORT long sec_fr_engine_set_ta_version(const char *v)
++{
++    size_t n = v ? strlen(v) : 0;
++    if (n >= sizeof(g_taver))
++        n = sizeof(g_taver) - 1;
++    if (v)
++        memcpy(g_taver, v, n);
++    g_taver[n] = 0;
++    return 0;
++}
++
++EXPORT long sec_fr_engine_set_ta_loading_type(int t)
++{
++    g_taload = t;
++    LOGI("set_ta_loading_type %d", t);
++    return 0;
++}
++
++EXPORT long sec_fr_engine_get_ta_base_path(char *out)
++{
++    if (out)
++        memcpy(out, "/vendor/tee", 12);
++    return 0;
++}
++
++EXPORT long sec_fr_engine_get_ta_name(char *name, char **x1, int *count)
++{
++    static const char uuid[] = "00000000-0000-0000-0000-5345435f4652";
++    if (name)
++        memcpy(name, uuid, sizeof(uuid));
++    if (x1 && *x1)
++        memset(*x1, 0, 5);
++    if (count)
++        *count = 1;
++    return 0;
++}
++
++EXPORT long sec_fr_engine_get_lib_version(char *out)
++{
++    static const char v[] = "S10-SEC_FR via sfshim";
++    if (out)
++        memcpy(out, v, sizeof(v));
++    return 0;
++}
++
++EXPORT long sec_fr_engine_set_param(void)
++{
++    return 0;
++}
++
++EXPORT long sec_fr_engine_check_hat(void)
++{
++    return 0;
++}
++
++EXPORT long sec_fr_engine_upgrade_template(void)
++{
++    LOGE("upgrade_template dipanggil (tidak diharapkan: send_template selalu *out=0)");
++    return -1;
++}

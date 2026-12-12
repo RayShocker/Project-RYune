@@ -13,6 +13,10 @@ Samsung stores `/data` encryption keys inside the `keydata` partition (with a ba
 On a clean install, the v16 zip automatically wipes and recreates `keydata` and `keyrefuge` before flashing anything, and on my phone (2026-12-06) it booted straight into Android on the first try. If you're flashing v15.1, wipe them manually right after Format Data: go to **TWRP → Wipe → Advanced Wipe**, check **Keydata** and **Keyrefuge** (swiping **Factory Reset** on the main Wipe screen clears them too).
 Never wipe `keydata` or `keyrefuge` manually if `/data` has files you want to keep, because wiping those keys makes your data permanently unreadable.
 
+## Clean install: the first boot stops with `enablefilecrypto_failed`
+Happened once on my phone with the v16 zip (2026-12-12).
+Fix: **TWRP → Wipe → Advanced Wipe**, check **Keydata** and **Keyrefuge** and swipe, then **Wipe → Format Data**.
+
 ## Installer stops with "Nothing was written"
 All pre-flight checks happen before anything gets written to disk, so this is a completely safe abort. Check the message right above it, and pull the full log to see what triggered it:
 `adb pull /tmp/v14_install.log`. Common culprits: wrong device (not `beyond1lte`), battery under 25%, mismatched partition layout ([`PARTITIONS.md`](PARTITIONS.md)), or a partition refusing to unmount.

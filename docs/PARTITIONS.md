@@ -42,7 +42,7 @@ That creation order lines up with the table above: `system` sda25, then `vendor`
 | **Never** | `keystorage` sda6 | completely omitted from the installer; the builder refuses to compile if the ROM fstab mentions it |
 | **Never** | `odm` sda28, `optics` sda30, `prism` sda29, `omr` sda32 | safe to read and log, never written |
 
-All of these rules are enforced by the test suite: the builder flat-out refuses to generate a zip that mentions `keystorage`, and the tests ensure no restricted partition sneaks outside the read-only report table while confirming only two `dd of=` write operations exist (strictly for flashing images and nothing else).
+The builder enforces these rules before it writes a zip: it refuses a ROM fstab that mentions `keystorage`, allows the repair step only for `userdata` and `cache`, and checks that the installer has exactly two `dd of=` writes (a 16 MiB self-test to `/tmp` and the partition write).
 
 Keep in mind that the third-party cleaner running *before* the installer formats `odm`, `prism`, `optics`, and `omr` as empty ext4 partitions ([`CLEANER.md`](CLEANER.md)). That's purely the cleaner doing its job; the RYuneROM installer never writes to them.
 

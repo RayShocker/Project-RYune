@@ -21,7 +21,7 @@ The script doesn't touch `keystorage`, `efs`, `keydata`, or `keyrefuge`.
 
 ## Why this matters for RYuneROM
 
-- It formats `userdata` to **f2fs**, whereas this ROM's fstab expects **ext4**. That filesystem mismatch is what caused the first-boot bootloop early on ([details](TROUBLESHOOTING.md#first-boot-loops-the-second-boot-goes-to-twrp)). The r5 installer catches this automatically and reformats `userdata` to ext4 at the very end.
+- It formats `userdata` to **f2fs**, whereas this ROM's fstab expects **ext4**. That filesystem mismatch is what caused the first-boot bootloop early on ([details](TROUBLESHOOTING.md#first-boot-loops-and-the-second-boot-kicks-back-to-twrp)). The r5 installer catches this automatically and reformats `userdata` to ext4 at the very end.
 - It wipes `odm`, `prism`, `optics`, and `omr` completely clean. The RYuneROM installer never writes to these four partitions; it only checks and logs them when mounted by the ROM's fstab. So if they show up empty after running the cleaner, that's completely normal.
 - It reboots back to recovery on its own, so just wait for TWRP to load back up before sideloading or flashing the ROM zip.
 

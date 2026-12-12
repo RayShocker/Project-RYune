@@ -1,0 +1,74 @@
+From: RayShocker
+Subject: [PATCH] P35: services.jar, Bixby key
+
+Build: RYuneROM v16 (system.img 5061c4736621ddb35950e5216db35ad41a0d5e5d930cece3554595e8394b5567), v16.1 (system.img 6ac5a0d946f9ec25d0e3fa9ba2ecb7b50f6aea93c542e766d58d60da808687e9)
+Base: S20 G980FXXSNHYB1 /system/framework/services.jar sha256 58cd3f506753cf768f10805e843b6b470162fce1c01895412dcc530ec902c4b9, after P21_services.patch
+Dex: classes2.dex, baksmali d -a 33 --di false --sl classes2.dex -o classes2; smali a -a 33
+Also delete: /system/framework/oat/arm64/services.{odex,vdex,art}
+---
+diff --git a/classes2/com/android/server/policy/KeyCustomizationManager.smali b/classes2/com/android/server/policy/KeyCustomizationManager.smali
+--- a/classes2/com/android/server/policy/KeyCustomizationManager.smali
++++ b/classes2/com/android/server/policy/KeyCustomizationManager.smali
+@@ -505,6 +505,10 @@
+ 
+     if-eq v1, v11, :cond_4
+ 
++    const/16 v11, 0x43a
++
++    if-eq v1, v11, :cond_4
++
+     packed-switch v1, :pswitch_data_0
+ 
+     packed-switch v1, :pswitch_data_1
+diff --git a/classes2/com/android/server/policy/PhoneWindowManagerExt.smali b/classes2/com/android/server/policy/PhoneWindowManagerExt.smali
+--- a/classes2/com/android/server/policy/PhoneWindowManagerExt.smali
++++ b/classes2/com/android/server/policy/PhoneWindowManagerExt.smali
+@@ -8704,7 +8704,39 @@
+ 
+     return-wide v0
+ 
+-    nop
++    :sswitch_f
++    iget-object v6, v0, Lcom/android/server/policy/PhoneWindowManagerExt;->mKeyCustomizationPolicy:Lcom/android/server/policy/KeyCustomizationManager;
++
++    invoke-virtual {v6, v2, v14}, Lcom/android/server/policy/KeyCustomizationManager;->dispatchKeyCustomizationKeyEvent(Landroid/view/KeyEvent;Z)I
++
++    move-result v6
++
++    const/4 v7, 0x1
++
++    if-ne v6, v7, :cond_54
++
++    return-wide v16
++
++    :cond_54
++    if-eqz v4, :cond_55
++
++    if-eqz v9, :cond_56
++
++    :cond_55
++    new-instance v6, Lcom/android/server/policy/PhoneWindowManagerExt$BixbyServiceParams$Builder;
++
++    invoke-direct {v6, v2, v14}, Lcom/android/server/policy/PhoneWindowManagerExt$BixbyServiceParams$Builder;-><init>(Landroid/view/KeyEvent;Z)V
++
++    invoke-virtual {v6}, Lcom/android/server/policy/PhoneWindowManagerExt$BixbyServiceParams$Builder;->build()Lcom/android/server/policy/PhoneWindowManagerExt$BixbyServiceParams;
++
++    move-result-object v6
++
++    iget-object v7, v0, Lcom/android/server/policy/PhoneWindowManagerExt;->mBixbyService:Lcom/android/server/policy/PhoneWindowManagerExt$BixbyService;
++
++    invoke-virtual {v7, v6}, Lcom/android/server/policy/PhoneWindowManagerExt$BixbyService;->startBixbyService(Lcom/android/server/policy/PhoneWindowManagerExt$BixbyServiceParams;)V
++
++    :cond_56
++    return-wide v16
+ 
+     :sswitch_data_0
+     .sparse-switch
+@@ -8724,6 +8756,7 @@
+         0x425 -> :sswitch_4
+         0x428 -> :sswitch_3
+         0x437 -> :sswitch_2
++        0x43a -> :sswitch_f
+     .end sparse-switch
+ 
+     :pswitch_data_0

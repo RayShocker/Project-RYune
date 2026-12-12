@@ -1,7 +1,7 @@
 # Project RYune
 
 Project RYune builds **RYuneROM**, a **One UI 5.1** (Android 13) port for the **Samsung Galaxy S10 (SM-G973F, `beyond1lte`, Exynos 9820)**.
-This repo holds the build tools, installer, tests, and user docs. RYuneROM is the ROM they produce.
+This repo holds the patch tools, the installer, and the user docs. RYuneROM is the ROM they produce.
 
 The userland is ported from a Galaxy S20 (SM-G980F, One UI 5.1) running on top of the S10's stock Android 12 vendor. All images are built straight from Samsung firmware using the scripts in this repo. Everything borrowed from other projects is credited below under [Credits and sources](#credits-and-sources).
 
@@ -69,5 +69,5 @@ I built this project with some help from Claude (Anthropic) for scripting, log a
 
 ## License
 
-See [LICENSE](LICENSE) for the scripts, tests and documentation in this repository.
+See [LICENSE](LICENSE) for the scripts and documentation in this repository.
 It does not cover Samsung firmware, third-party recovery, repartition and cleaner packages, `zstd` ([notice](THIRD-PARTY-NOTICES.md)), or the kernel (GPL-2.0, [source linked above](#credits-and-sources)).

@@ -7,7 +7,7 @@
 #
 # What it does, in this order: check the inputs; copy SRC to DST; loop-mount DST; switch off ext4's block reserve for this mount
 # (see below); edit /product/overlay; unmount; e2fsck -fn; mount DST read-only and check the result; list the 4 KiB blocks that differ
-# from SRC (and the chunks they are in, for tools/flash-dev/fix_blocks.py); print the sha256 of DST.
+# from SRC (and the chunks they are in); print the sha256 of DST.
 #   add:    each file is copied as root:root, mode 0644, with the SELinux label of SystemUI__auto_generated_rro_product.apk (which
 #           must be u:object_r:system_file:s0), so it is the same as the other overlays there. An existing name is never replaced.
 #   remove: the file is first copied to $BACKUP_DIR (an existing, different backup stops the script), then deleted.
@@ -26,7 +26,7 @@
 #   APK_SHA256   add: sha256 of each FILE.apk, in the order given, space separated (a build with your own key has its own hash)
 #   MNT          mount point (default: a temporary folder)
 #   CB           chunk size in 4 KiB blocks for the estimate (default 25600)
-#   E2FSCK       the e2fsck to run (default: e2fsck); the tests put a fake one here
+#   E2FSCK       the e2fsck to run (default: e2fsck)
 #   KEEP_ON_FAIL set to 1 to keep DST after a failure
 set -u
 PORT=${PORT:-$HOME/port}
@@ -201,4 +201,4 @@ print('   differing blocks / chunk:', ' '.join('%d:%d' % (c, chunks[c]) for c in
 PY
 sha256sum "$DST"
 echo
-echo "DONE. Image ready: $DST (the phone was not touched). Flash only the differing chunks, see tools/README.md (flash-dev)."
+echo "DONE. Image ready: $DST (the phone was not touched)."

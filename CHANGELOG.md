@@ -9,10 +9,21 @@ v16 is the first stable release; everything before it was beta. Newest first. Da
 
 # ROM builds
 
-## v16.1 (in development)
+## v16.1 (unreleased)
 
-- Multi-CSC: Added CSCs for all 88 countries and carriers from the S10's open-market package (OXM), while keeping XID (Indonesia). Your phone will automatically pick its own CSC, or fall back to BTU if your code isn't on the list.
-Tested on my phone (XID) on Dec 7, 2026: boots fine, and everything works including SMS, mobile data, Wi-Fi, and VoLTE. Keep in mind I only tested XID, so not sure yet if other region codes behave the same.
+Built from v16, finished on 2026-12-12. Only `system`, `vendor` and `product` changed; the kernel, `dtb`, `dtbo` and `vbmeta` are the same as in v16.
+
+- Face unlock works: enrolling a face and unlocking from the lock screen (P39).
+- Multi-CSC: Added CSCs for all 88 countries and carriers from the S10's open-market package (OXM), while keeping XID (Indonesia). Your phone will automatically pick its own CSC, or fall back to BTU if your code isn't on the list (P38).
+- Installer: shorter text on the TWRP screen, one line per step. The full details are still in `/tmp/ryune_install.log`.
+
+**Flashable zip** (around 4.7 GB), with the same three install paths as v16 ([FLASHING](docs/FLASHING.md#order-for-the-v16-zip)).
+
+Tested on my phone (XID):
+
+- Dec 7, 2026 (multi-CSC): boots fine; SMS, mobile data and Wi-Fi work. VoLTE shows up with my XL SIM. With my Indosat SIM it doesn't, because my Indosat plan has no VoLTE (that's the carrier, not the ROM). I only tested XID, so not sure yet if other region codes behave the same.
+- Dec 12, 2026 (face unlock): 7 out of 7 normal tries unlocked the phone, and 12 out of 12 deliberate wrong tries (eyes closed, head tilted down) were rejected.
+- Dec 12, 2026 (zip): installed as an update over v16 with `adb sideload`; data and encryption keys were kept, and it booted normally. I haven't tried a clean install with the v16.1 zip yet.
 
 ## v16
 
@@ -31,7 +42,7 @@ Stable release, 2026-12-06. Built from v15.1.
 - Removed Settings → Software update, which is useless on a custom ROM (P36).
 - Removed Settings → Display → Motion smoothness, since the S10's screen only runs at 60 Hz (P37).
 - KernelSU-Next: the manager shows "Working" (v3.4.0) at every boot without help, and root grants survive reboots (kernel fix).
-- Known problem: face unlock doesn't work. It's been that way since the first builds and is common in One UI ports. Planned for a later update.
+- Known problem: face unlock doesn't work. It's been that way since the first builds and is common in One UI ports. Fixed in v16.1 (P39).
 
 **Flashable zip** (around 4.7 GB). Before flashing anything, the installer checks your phone and automatically picks one of three paths:
 
@@ -67,7 +78,7 @@ Tested on 2026-11-23: mobile data, SMS (both sending and receiving), sensors, fi
 The first daily-drivable build worth flashing. Tested on 2026-11-22.
 
 - Boots on the SM-G973F: One UI 5.1 (S20 userland) running on top of the S10's Android 12 vendor.
-- Fixed a first-boot loop when `userdata` is formatted as f2fs. This ROM requires ext4 (check [TROUBLESHOOTING](docs/TROUBLESHOOTING.md#first-boot-loops-the-second-boot-goes-to-twrp)).
+- Fixed a first-boot loop when `userdata` is formatted as f2fs. This ROM requires ext4 (check [TROUBLESHOOTING](docs/TROUBLESHOOTING.md#first-boot-loops-and-the-second-boot-kicks-back-to-twrp)).
 - Bluetooth audio works (A2DP) (P12 – P15).
 - Cleaned up and reverted the temporary hacks that were only there to get early bring-up builds booting, then boot-tested it again (P16).
 
@@ -112,7 +123,8 @@ Flashed on a phone on 2026-11-22: all seven images were written and read back co
 
 ## New layout
 
-- `patches/`: one folder per change made by a tool. `tools/`: general tools. `installer/twrp/`: the installer. `tests/build/` and `tests/installer/`: tests.
+- `patches/`: one folder per change made by a tool. `installer/twrp/`: the installer.
+- Restructure (2026-12-09): the general tools (`tools/`) and the tests on synthetic data (`tests/`) were removed. The P18 overlay builder now writes unsigned APKs, to be signed with Google's `zipalign` and `apksigner`.
 - Development notes, the build log, investigation records and detailed patch notes are no longer in this repository. The patch numbers (P01 – P20) stay in this changelog.
 
 ## Tools added before the new layout
