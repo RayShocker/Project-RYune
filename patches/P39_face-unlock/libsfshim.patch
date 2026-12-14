@@ -1,54 +1,14 @@
 From: RayShocker
-Subject: [PATCH] P39: libsfshim v5, the face unlock shim of RYuneROM v16.1
+Subject: [PATCH] P39: libsfshim, face unlock shim
 
-Build: RYuneROM v16.1, vendor_v16faceS3.img
-       sha256 d3db78dccc07764ba125c7bf08caed845defb308c6a2bb18e65b4ff2e9007563
-Output: /vendor/lib64/libsfshim.so, 22,264 B
-       sha256 8b94404cb593f8f4c2fdf843f7d11c8cfdba46fd14e944bbf7c5f946e4399ce5
+Build: RYuneROM v16.1 (vendor.img d3db78dccc07764ba125c7bf08caed845defb308c6a2bb18e65b4ff2e9007563)
+Output: /vendor/lib64/libsfshim.so, 22264 B, sha256 8b94404cb593f8f4c2fdf843f7d11c8cfdba46fd14e944bbf7c5f946e4399ce5
 ---
 diff --git a/shim/libsfshim.c b/shim/libsfshim.c
 new file mode 100644
 --- /dev/null
 +++ b/shim/libsfshim.c
-@@ -0,0 +1,534 @@
-+/*
-+ * libsfshim.c - face unlock shim of RYuneROM v16.1 (Galaxy S10 / exynos9820, S20 face HAL). P39, shim v5 (release).
-+ * Author: RayShocker. Built as in patches/P39_face-unlock/README.md, this file gives the shipped libsfshim.so
-+ * (sha256 8b94404cb593f8f4c2fdf843f7d11c8cfdba46fd14e944bbf7c5f946e4399ce5). The log strings are in Indonesian.
-+ *
-+ * Problem: the S20 HAL vendor.samsung.hardware.biometrics.face@2.0 (libFaceService + the S20 libsecfr_engine) talks to
-+ * the S20 version of the SEC_FR TA (TEEGRIS_4). The S10 TA on the phone rejects every command (TEEC_ERROR_SHORT_BUFFER).
-+ * Way out: the C++ class android::FaceEngine (S20) calls the C layer sec_fr_engine_* through the PLT. This shim is loaded
-+ * into the global group of the HAL process (NEEDED of the service exe: "libcutils.so" -> "libsfshim.so"), so all those
-+ * calls land here and are passed to the S10's own C engine (libsecfr_engS10.so = the S10 libsecfr_engine.so with
-+ * sec_fr_engine_init/deinit renamed to sab_/sai_ so that its internal calls do not come back to the shim), which does
-+ * talk to the S10 TA.
-+ *
-+ * v2 (E12): non-secure S20 frames hold CPU pointers (fd -1); the shim builds NV21 in an ashmem region and gives its fd to the S10.
-+ * v2: the shim is linked with -z global (DF_1_GLOBAL), required in bionic to win over the S20 engine's symbols (dlopen'ed lib).
-+ * v3 (E14): __android_log_print exported (DEBUG logs of the S10 engine raised to INFO); the result of the S10 on_enroll_frame
-+ *   mapped to the S20 struct (progress +8 -> +4, status = return value, return 0 except hard error 1/negative).
-+ * v4 (E19-20): the result of the S10 on_authenticate_frame mapped to the S20 struct. The S10 writes the status (0xbb8 recognised,
-+ *   0x64 no match, 0xd timeout) at result+4 and returns 3/4 (and other >= 2) = "acquired" (go on with the next frame); the S20
-+ *   FaceEngine::onAuthenticateFrame reads the status at result+12 and takes a return value != 0 as an error
-+ *   (sendOnError(2)). So: r==0 -> status = r10[1]; r>=2 -> status = r; both return 0. 1/negative = hard error.
-+ * v5 (release, E19-23): shorter logs, logic NOT changed. The v3 __android_log_print override is removed (DEBUG logs of the
-+ *   S10 engine are filtered again); per-frame logs (frame[], on_enroll_frame, on_authenticate_frame "acquired") go down to DEBUG;
-+ *   the final auth result (r==0: recognised/no match) stays INFO; an error 1/negative from the S10 engine is logged as WARN because
-+ *   in practice it shows up when the framework cancels the session (4 s timeout) while the TA is still processing the last frame.
-+ * Mapping (from reverse engineering, the author's notes E5/E6a):
-+ *   - passed straight on: init(->sab_), deinit(->sai_), pre_enroll, get_security_level, get_auth_id (+keeps the sid),
-+ *     send_hat_hmackey, cache_hat_hmackey, init_library, set_initialize, update_template
-+ *   - adapted: init_enroll (drops faceID), init_authenticate (adds userId+path, drops optdata, then sends the held
-+ *     templates), enrolled (+template from on_enroll_frame), authenticated (+identified, +sid),
-+ *     send_template (*out=0, template held until init_authenticate), on_enroll_frame / on_authenticate_frame /
-+ *     get_preview_frame_nv21 (converts the 104 B S20 frame struct -> 40 B S10)
-+ *   - stubs: get/set_ta_version, set_ta_loading_type, get_ta_base_path, get_ta_name, get_lib_version, set_param,
-+ *     check_hat, init_template (keeps path/sid/userId), upgrade_template (never called because *out=0)
-+ *
-+ * Built without the NDK: aarch64-linux-gnu-gcc -ffreestanding -nostdlib, linked against copies of the bionic libc/libdl/liblog.
-+ * Plain C types only; no glibc headers.
-+ */
+@@ -0,0 +1,465 @@
 +#include <stdint.h>
 +#include <stddef.h>
 +#include <stdarg.h>
@@ -62,7 +22,6 @@ new file mode 100644
 +#define LOG_ERROR 6
 +#define TAG "sfshim"
 +
-+/* bionic */
 +extern void *dlopen(const char *name, int flags);
 +extern void *dlsym(void *handle, const char *sym);
 +extern char *dlerror(void);
@@ -72,7 +31,7 @@ new file mode 100644
 +extern size_t strlen(const char *s);
 +extern void *malloc(size_t n);
 +extern void free(void *p);
-+typedef struct { int32_t priv[10]; } pthread_mutex_t; /* bionic 64-bit: 40 B, PTHREAD_MUTEX_INITIALIZER = zero */
++typedef struct { int32_t priv[10]; } pthread_mutex_t;
 +extern int pthread_mutex_lock(pthread_mutex_t *m);
 +extern int pthread_mutex_unlock(pthread_mutex_t *m);
 +
@@ -106,19 +65,18 @@ new file mode 100644
 +
 +#define CALL(name, ...) ({ fn8_t f_ = (fn8_t)real(name); f_ ? f_(__VA_ARGS__) : -1L; })
 +
-+/* ---------- state kept by the shim ---------- */
 +#define PATH_MAX_ 128
 +#define SID_MAX 0x400
-+#define TMPL_MAX 0x80000          /* = the template buffer of the S20 FaceEngine (operator new[] 0x80000) */
++#define TMPL_MAX 0x80000
 +#define MAX_TMPLS 8
 +static uint32_t g_uid;
-+static char g_path[PATH_MAX_] = "/data/vendor_de/0/facedata";   /* the HAL storePath (log setActiveUser) */
++static char g_path[PATH_MAX_] = "/data/vendor_de/0/facedata";
 +static uint32_t g_pathlen = 26;
 +static uint8_t g_sid[SID_MAX];
 +static uint32_t g_sidlen;
-+static uint8_t g_tmpl[TMPL_MAX];  /* last template from the S10 on_enroll_frame */
++static uint8_t g_tmpl[TMPL_MAX];
 +static uint32_t g_tlen;
-+static uint32_t g_identified;     /* result+4 of the last on_authenticate_frame */
++static uint32_t g_identified;
 +static char g_taver[256];
 +static int g_taload;
 +static struct { uint8_t *p; uint32_t len, id; } g_pend[MAX_TMPLS];
@@ -149,19 +107,12 @@ new file mode 100644
 +    g_npend = 0;
 +}
 +
-+/* ---------- frame struct conversion (v2, analysis E12-1) ---------- */
-+/* S20 frame_info = 104 B. Non-secure mode (+76 == 0): +0 fd = -1, +28 total frame size, +40/+48/+56 CPU pointers of the
-+ *   Y / B / C planes, +64/+68/+72 lengths of Y / B / C. The S20 engine itself builds a full NV21: Y, then plane C, then the
-+ *   last byte of plane B (S20 helper @0xaa74).
-+ * S10 frame_info = 40 B: +0 fd that is mmap'ed (size, RW, SHARED), +4..+0x18 six u32 of metadata, +0x1c mmap size,
-+ *   +0x20 data offset (copied = size - offset), +0x24 secure.
-+ * So the shim copies NV21 into its own ashmem region (reused per slot) and gives that region's fd to the S10. */
 +#define S20_FI 104
 +#define S10_FI 40
 +#define MAX_FRAMES 8
 +#define PROT_RW 3
 +#define MAP_SHARED_ 1
-+extern int ashmem_create_region(const char *name, size_t size);   /* libcutils */
++extern int ashmem_create_region(const char *name, size_t size);
 +extern void *mmap(void *addr, size_t len, int prot, int flags, int fd, long off);
 +extern int munmap(void *addr, size_t len);
 +extern int close(int fd);
@@ -170,7 +121,7 @@ new file mode 100644
 +struct pool { pthread_mutex_t lock; const char *name; struct slot s[MAX_FRAMES]; };
 +static struct pool g_prev = { .name = "sfshim-preview" };
 +static struct pool g_frm = { .name = "sfshim-frame" };
-+static int g_logframes;   /* > 0: log the content of the next frames (reset in init_enroll / init_authenticate) */
++static int g_logframes;
 +
 +static int slot_reserve(struct pool *p, struct slot *s, size_t need)
 +{
@@ -204,7 +155,6 @@ new file mode 100644
 +static uint32_t rd32(const uint8_t *p) { uint32_t v; memcpy(&v, p, 4); return v; }
 +static const uint8_t *rdptr(const uint8_t *p) { const uint8_t *v; memcpy(&v, p, 8); return v; }
 +
-+/* Must be called with p->lock held; release it after the call into the S10 engine has returned. */
 +static int conv_frames(uint32_t n, const uint8_t *src, uint8_t *dst, struct pool *p)
 +{
 +    uint32_t i;
@@ -227,9 +177,9 @@ new file mode 100644
 +                 (int)rd32(f), rd32(f + 4), rd32(f + 8), rd32(f + 12), rd32(f + 16), rd32(f + 20), rd32(f + 24),
 +                 size, rd32(f + 32), f[76], y, ylen, pb, blen, pc, clen);
 +        }
-+        memcpy(b + 4, f + 4, 24);      /* six u32 of metadata */
-+        memcpy(b + 0x1c, f + 28, 4);   /* size */
-+        if (f[76]) {                   /* secure: the real fd + offset (the path used since Plan S, camera 91; the v2 note "not used by the S10 cameras" is outdated) */
++        memcpy(b + 4, f + 4, 24);
++        memcpy(b + 0x1c, f + 28, 4);
++        if (f[76]) {
 +            memcpy(b + 0, f + 0, 4);
 +            memcpy(b + 0x20, f + 32, 4);
 +            b[0x24] = f[76];
@@ -250,13 +200,11 @@ new file mode 100644
 +            s->map[(size_t)ylen + (size_t)clen] = pb[blen - 1];
 +        if (need > data)
 +            memset(s->map + data, 0, need - data);
-+        memcpy(b + 0, &s->fd, 4);      /* ashmem fd; the S10 does mmap(size) + munmap, the fd stays the shim's */
-+        /* b+0x20 offset = 0, b+0x24 secure = 0 (already zero) */
++        memcpy(b + 0, &s->fd, 4);
 +    }
 +    return 0;
 +}
 +
-+/* ---------- passed straight on (same arguments) ---------- */
 +#define PASS(sym, target) \
 +    EXPORT long sym(long a, long b, long c, long d, long e, long f, long g, long h) \
 +    { return CALL(target, a, b, c, d, e, f, g, h); }
@@ -275,15 +223,12 @@ new file mode 100644
 +    return CALL("sai_fr_engine_deinit", a, b, c, d, e, f, g, h);
 +}
 +
-+/* get_auth_id(sid, sidLen, u64* authId) - the same; the sid is kept for authenticated */
 +EXPORT long sec_fr_engine_get_auth_id(const uint8_t *sid, uint32_t len, uint64_t *id)
 +{
 +    set_sid(sid, len);
 +    return CALL("sec_fr_engine_get_auth_id", (long)sid, (long)len, (long)id, 0, 0, 0, 0, 0);
 +}
 +
-+/* ---------- adapter ---------- */
-+/* S20: (hat, encChal, encLen, userId, faceID, path, pathLen)  ->  S10: (hat, encChal, encLen, userId, path, pathLen) */
 +EXPORT long sec_fr_engine_init_enroll(const void *hat, const void *enc, uint32_t enclen, uint32_t uid,
 +                                      uint32_t faceid, const char *path, uint32_t pathlen)
 +{
@@ -298,17 +243,16 @@ new file mode 100644
 +    return r;
 +}
 +
-+/* S20: (n, frames104, result)  ->  S10: (n, frames40, tmplBuf, &tmplLen, result) */
 +EXPORT long sec_fr_engine_on_enroll_frame(uint32_t n, const uint8_t *fi, void *result)
 +{
 +    uint8_t buf[MAX_FRAMES * S10_FI];
 +    uint32_t tlen = 0;
-+    uint32_t r10[16];              /* S10 result: +8 progress, +12 glasses, +16 state, +20..+35 face rectangle */
-+    uint32_t *r20 = result;        /* S20 result: +4 progress, +8, +12 status, +16 state, +20..+35 rectangle */
++    uint32_t r10[16];
++    uint32_t *r20 = result;
 +    long r;
 +    memset(r10, 0, sizeof(r10));
 +    if (r20)
-+        r10[4] = r20[4];           /* state in (S10 HAL: result+16 = state) */
++        r10[4] = r20[4];
 +    pthread_mutex_lock(&g_frm.lock);
 +    if (conv_frames(n, fi, buf, &g_frm)) {
 +        pthread_mutex_unlock(&g_frm.lock);
@@ -320,10 +264,10 @@ new file mode 100644
 +        g_tlen = tlen;
 +    LOGD("on_enroll_frame S10 n=%u -> %ld progres=%u kacamata=%u state=%u tlen=%u", n, r, r10[2], r10[3], r10[4],
 +         tlen);
-+    if (r20 && r != 1 && r >= 0) {  /* mapping E14-1 (S10 HAL: 1 = hard error; other = "acquired" status) */
++    if (r20 && r != 1 && r >= 0) {
 +        r20[1] = r10[2];
 +        r20[2] = r10[3];
-+        r20[3] = (uint32_t)r;      /* 0 = normal; >=2 = status for the S20 convertCoordinateToEvent */
++        r20[3] = (uint32_t)r;
 +        r20[4] = r10[4];
 +        memcpy(&r20[5], &r10[5], 16);
 +        return 0;
@@ -331,7 +275,6 @@ new file mode 100644
 +    return r;
 +}
 +
-+/* S20: (sid, &sidLen, &authId, tmplBuf, &tmplLen)  ->  S10: (sid, &sidLen, &authId) + template from on_enroll_frame */
 +EXPORT long sec_fr_engine_enrolled(uint8_t *sid, uint32_t *sidlen, uint64_t *authid, uint8_t *tmpl, uint32_t *tlen)
 +{
 +    long r = CALL("sec_fr_engine_enrolled", (long)sid, (long)sidlen, (long)authid, 0, 0, 0, 0, 0);
@@ -350,7 +293,6 @@ new file mode 100644
 +    return r;
 +}
 +
-+/* the HAL calls init_template (path, pathLen, sid, sidLen, userId, hat&) before send_template at every authentication */
 +EXPORT long sec_fr_engine_init_template(const char *path, uint32_t pathlen, const uint8_t *sid, uint32_t sidlen,
 +                                        uint32_t uid, void *hat)
 +{
@@ -363,8 +305,6 @@ new file mode 100644
 +    return 0;
 +}
 +
-+/* S20: (data, len, faceID, uint* out)  -> held; sent to the S10 (data, len, faceID) after init_authenticate
-+ * (S10 order: init_authenticate, then send_template). *out = 0: no template upgrade needed. */
 +EXPORT long sec_fr_engine_send_template(const uint8_t *data, uint32_t len, uint32_t faceid, uint32_t *out)
 +{
 +    uint8_t *p;
@@ -385,7 +325,6 @@ new file mode 100644
 +    return 0;
 +}
 +
-+/* S20: (chal, chalLen, usage, optdata, optLen)  ->  S10: (userId, path, pathLen, chal, chalLen, usage) + template */
 +EXPORT long sec_fr_engine_init_authenticate(const uint8_t *chal, uint32_t challen, uint32_t usage,
 +                                            const uint8_t *opt, uint32_t optlen)
 +{
@@ -408,10 +347,6 @@ new file mode 100644
 +    return r;
 +}
 +
-+/* S20/S10: (n, frames, result) - frames converted; the result struct is mapped (v4, E19-20):
-+ *   S10: +4 status (when it returns 0), +16 state in/out, +20..+35 face rectangle; returns 3/4/... = acquired
-+ *   S20: +12 status in/out, +16 state in/out, +20..+35 face rectangle; return != 0 = error
-+ * identified (status 0xbb8) is kept for the S10 authenticated (the S10 passes that status as w0). */
 +EXPORT long sec_fr_engine_on_authenticate_frame(uint32_t n, const uint8_t *fi, uint32_t *result)
 +{
 +    uint8_t buf[MAX_FRAMES * S10_FI];
@@ -421,7 +356,7 @@ new file mode 100644
 +    long r;
 +    memset(r10, 0, sizeof(r10));
 +    if (r20)
-+        r10[4] = r20[4];           /* state in (S10 HAL: result+16) */
++        r10[4] = r20[4];
 +    pthread_mutex_lock(&g_frm.lock);
 +    if (conv_frames(n, fi, buf, &g_frm)) {
 +        pthread_mutex_unlock(&g_frm.lock);
@@ -429,7 +364,7 @@ new file mode 100644
 +    }
 +    r = CALL("sec_fr_engine_on_authenticate_frame", (long)n, (long)buf, (long)r10, 0, 0, 0, 0, 0);
 +    pthread_mutex_unlock(&g_frm.lock);
-+    if (r == 1 || r < 0) {         /* S10 HAL: 1 = hard error (sendError 17) */
++    if (r == 1 || r < 0) {
 +        LOGW("on_authenticate_frame S10 n=%u -> %ld (error mesin; biasanya sesi dibatalkan/timeout)", n, r);
 +        return r;
 +    }
@@ -441,15 +376,13 @@ new file mode 100644
 +        LOGD("on_authenticate_frame S10 n=%u -> %ld status=%u state=%u", n, r, st, r10[4]);
 +    }
 +    if (r20) {
-+        r20[3] = st;               /* S20 status (+12): 0xbb8 / 0x64 / 0xd / acquired code */
++        r20[3] = st;
 +        r20[4] = r10[4];
 +        memcpy(&r20[5], &r10[5], 16);
 +    }
 +    return 0;
 +}
 +
-+/* S20: (w0 always 3000, hat, &authId, wrapped, &wrappedLen, &faceId)
-+ * S10: (identified, hat, sid, sidLen, &authId, wrapped, &wrappedLen, &faceId) */
 +EXPORT long sec_fr_engine_authenticated(uint32_t w0, void *hat, uint64_t *authid, uint8_t *wrapped,
 +                                        uint32_t *wlen, uint32_t *faceid)
 +{
@@ -459,7 +392,6 @@ new file mode 100644
 +    return r;
 +}
 +
-+/* S20/S10: (frameInfo*, out*, w2) - the frame is converted */
 +EXPORT long sec_fr_engine_get_preview_frame_nv21(const uint8_t *fi, void *out, uint32_t w2)
 +{
 +    uint8_t buf[S10_FI];
@@ -474,7 +406,6 @@ new file mode 100644
 +    return r;
 +}
 +
-+/* ---------- stubs of the functions only the S20 has ---------- */
 +EXPORT long sec_fr_engine_get_ta_version(char *out)
 +{
 +    size_t n = strlen(g_taver);
@@ -508,7 +439,6 @@ new file mode 100644
 +    return 0;
 +}
 +
-+/* S20: (char* name, char** x1, int* count): TA uuid, 5 zero bytes to *x1 (a BSS global in the S20), count = 1 */
 +EXPORT long sec_fr_engine_get_ta_name(char *name, char **x1, int *count)
 +{
 +    static const char uuid[] = "00000000-0000-0000-0000-5345435f4652";
@@ -534,7 +464,6 @@ new file mode 100644
 +    return 0;
 +}
 +
-+/* the S10 TA checks the HAT itself in init_enroll */
 +EXPORT long sec_fr_engine_check_hat(void)
 +{
 +    return 0;

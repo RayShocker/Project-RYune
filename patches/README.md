@@ -15,6 +15,11 @@ How to call each one is at the top of its file.
 | [`P17-P18_statusbar/`](P17-P18_statusbar/) | P17, P18 | `product` | `product_overlay.sh`: removes an overlay APK from, or adds one to, `/product/overlay`. `build_statusbar_rro.py`: builds `RYuneStatusBar.apk` (`final`) or the three test overlays (`bench`). `statusbar_bench.bat`: switches the test overlays on the phone and saves what it reads | mounts, sudo, python3, `zipalign` and `apksigner` (Android SDK build-tools); the bench needs Windows `adb` |
 | [`P20_recovery-stub/`](P20_recovery-stub/) | P20 | `vendor` | `vendor_recovery_stub.sh`: replaces `/vendor/bin/install-recovery.sh` with a stub, so the stock recovery is no longer written back at boot | mounts, sudo |
 | [`P21-P24_knox/`](P21-P24_knox/) | P21–P24 | `system` | `.patch` files: `services.jar`, `samsungkeystoreutils.jar` and `knoxsdk.jar` (smali), `build.prop` (Inspired by [KnoxPatch](https://github.com/salvogiangri/KnoxPatch)) | `baksmali`, `smali` |
+| [`P25-P27_hrm/`](P25-P27_hrm/) | P25–P27 | `system` | `README.md`: the files added from the S10 | – |
+| [`P29_tscan/`](P29_tscan/) | P29 | `vendor` | `README.md`: the files added from the S20, the byte patches and renames, the `manifest.xml` and `vendor_sepolicy.cil` lines | – |
+| [`P30-P34_camera/`](P30-P34_camera/) | P30–P32, P34 | `system`, `vendor` | `README.md`: the byte patches, the files added from the S20, the VINTF fragment, the `vendor_sepolicy.cil` line | – |
+| [`P33_svcagent-removal/`](P33_svcagent-removal/) | P33 | `system` | `README.md`: the files removed | – |
+| [`P35_bixby-key/`](P35_bixby-key/) | P35 | `system` | `P35_services.patch`: `services.jar` (smali), on top of `P21_services.patch` | `baksmali`, `smali` |
 | [`P39_face-unlock/`](P39_face-unlock/) | P39 | `vendor`, `system` | `libsfshim.patch`: the face unlock shim. `README.md`: the files added, the byte patches and renames, the `floating_feature.xml` line | `git`, `aarch64-linux-gnu-gcc` |
 
 `build_statusbar_rro.py` needs `rrolib.py` from the same folder and writes unsigned APKs; sign them with `zipalign` and `apksigner`.
@@ -47,7 +52,7 @@ P21 – P37 belong to v16, and P38 – P39 to v16.1. A folder above exists only 
 | P19 | v15 | `system` | the S10's own Dolby libraries replace the S20's |
 | P20 | v15.1 | `vendor` | the stock recovery is no longer written back at boot, so TWRP stays |
 | P21 | v16 | `system` | Knox patch |
-| P22 | v16 | `system` | Knox patch (Inspired by [KnoxPatch](https://github.com/salvogiangri/KnoxPatch)) |
+| P22 | v16 | `system` | Knox patch |
 | P23 | v16 | `system` | Knox patch (Inspired by [KnoxPatch](https://github.com/salvogiangri/KnoxPatch)) |
 | P24 | v16 | `system` | Knox patch |
 | P25 | v16 | `system` | heart rate and SpO2 declared as features (the S10's feature files) |
