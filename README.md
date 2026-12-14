@@ -69,5 +69,5 @@ I built this project with some help from Claude (Anthropic) for scripting, log a
 
 ## License
 
-GNU GPLv3 or later (GPL-3.0-or-later) for the scripts and documentation in this repository. Check [LICENSE](LICENSE) for details.
-It does not cover Samsung firmware, third-party recovery, repartition and cleaner packages, `zstd` ([notice](THIRD-PARTY-NOTICES.md)), or the kernel (GPL-2.0, [source linked above](#credits-and-sources)).
+GNU GPLv3 or later (GPL-3.0-or-later) for the scripts, patches, shim source and documentation in this repository. Check [LICENSE](LICENSE) for details.
+It does not cover Samsung firmware or the Samsung lines and bytes quoted in the patches, third-party recovery, repartition and cleaner packages, `zstd` ([notice](THIRD-PARTY-NOTICES.md)), or the kernel (GPL-2.0, [source linked above](#credits-and-sources)).
