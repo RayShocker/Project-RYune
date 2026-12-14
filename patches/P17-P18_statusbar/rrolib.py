@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Reads and writes the resources.arsc of a runtime resource overlay the way aapt2 writes it.
 
 read_raw(bytes)  -> dict      what the table holds, with the string values resolved

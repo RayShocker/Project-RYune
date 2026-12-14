@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Flatten APEX files into directories. Needs root (loop mount).
 # Usage: sudo python3 apex_flatten.py APEX_DIR BACKUP_DIR WORK_DIR [manifest_name_to_skip ...]
 # Each .apex / .capex in APEX_DIR is mounted, its payload copied to APEX_DIR/<manifest name>/, and the original file moved to BACKUP_DIR.

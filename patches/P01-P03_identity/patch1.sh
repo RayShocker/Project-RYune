@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # patch1.sh: first set of changes to the working system image (build/system_new.img, mounted read-write):
 #   - back up the three files it replaces,
 #   - change the device identity in build.prop from S20 to S10 (patch_identity.py),

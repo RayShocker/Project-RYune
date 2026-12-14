@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Builds the RYune status bar overlay (patch P18), or the three test overlays of the bench that led to it.
 
   build_statusbar_rro.py final OUTDIR TEMPLATE_APK

@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Turn off A2DP offload in the Bluetooth stack (persist.bluetooth.a2dp_offload.disabled=true) through system/build.prop.
 # Works only on images on the PC (WSL / Linux). Does NOT write to the phone.
 #

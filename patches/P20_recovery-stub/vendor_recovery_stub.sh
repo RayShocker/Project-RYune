@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # P20: replace /vendor/bin/install-recovery.sh of a vendor image with a short stub, so that the stock recovery is no longer
 # written back to the recovery partition at every boot. Works on image FILES on the PC (WSL / Linux). Does NOT write to the
 # phone. SRC.img is never changed: DST.img is a copy that is edited and checked.

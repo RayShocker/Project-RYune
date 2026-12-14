@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # P17 / P18: remove an overlay APK from /product/overlay of a product image, or add APKs to it. Works on image FILES on the PC
 # (WSL / Linux). Does NOT write to the phone. SRC.img is never changed: DST.img is a copy that is edited and checked.
 #

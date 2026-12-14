@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Bluetooth audio (legacy A2DP): install audio.a2dp.default + libchrome (32-bit) into /odm/lib of the system image.
 # NOTE: this edits the /odm DIRECTORY that lives inside system.img. It has nothing to do with the `odm` partition (sda28),
 # which the project never writes.

@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Build the TWRP-flashable package from release/v14 (zip64, stored without compression).
 # It only READS release/v14 and WRITES release/v14_twrp. It does NOT touch the phone.
 # Needs update-binary.in in the same folder as this script, and debugfs (e2fsprogs) to read the ROM fstab out of vendor.img.

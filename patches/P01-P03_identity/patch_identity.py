@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Change the identity in build.prop files from the S20 to the S10. Usage: python3 patch_identity.py FILE...
 # Safe to run twice: a line that already has the S10 value is not touched.
 import sys, re

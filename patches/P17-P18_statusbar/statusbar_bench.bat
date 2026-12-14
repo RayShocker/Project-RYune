@@ -1,4 +1,5 @@
 @echo off
+rem SPDX-License-Identifier: GPL-3.0-or-later
 setlocal EnableExtensions
 rem ============================================================
 rem  RYune - status bar bench: the variants base, a, b and c at WQHD+, FHD+ and HD+
