@@ -52,8 +52,8 @@ None of this is included in the repository.
 
 - RayCore-KRNL v2.0, GPL-2.0, built on the YuROM Ultra kernel for Exynos 9820. That kernel ships without KernelSU, so I added KernelSU-Next (v3.4.0) and SUSFS back for RYuneROM.
   Source of the kernel in the v16 zip:
-  [RayShocker/kernel_samsung_exynos9820_ryune, tag `ryunerom-v16`](https://github.com/RayShocker/kernel_samsung_exynos9820_ryune/tree/ryunerom-v16).
-  How to build it: [`RYUNEROM_BUILD.md`](https://github.com/RayShocker/kernel_samsung_exynos9820_ryune/blob/ryunerom-v16/RYUNEROM_BUILD.md).
+  [RayShocker/kernel_samsung_exynos9820, tag `ryunerom-v16`](https://github.com/RayShocker/kernel_samsung_exynos9820/tree/ryunerom-v16).
+  How to build it: [`RYUNEROM_BUILD.md`](https://github.com/RayShocker/kernel_samsung_exynos9820/blob/ryunerom-v16/RYUNEROM_BUILD.md).
 
 **Compression**
 
